@@ -1,37 +1,37 @@
-# EmsalAI — AI Teknik Eki
+# EmsalAI — Teknik Ek
 
-## 1. Problem ve Amaç
-EmsalAI; vatandaşların ve hukukçuların günlük dille anlattığı hukuki olayları Türkiye Cumhuriyeti Anayasası, temel kanunlar, Yargıtay emsal kararları ve Anayasa Mahkemesi (AYM) bireysel başvuru kararları çerçevesinde inceleyerek **doğrulanmış ve halüsinasyonsuz** ön değerlendirme raporu üreten bir karar destek sistemidir.
+Bu dokümanda EmsalAI projesinde kullandığımız veri kaynaklarını, arama ve doğrulama yapısını, yaptığımız testleri ve karşılaştığımız sınırları kısaca özetledik.
 
-## 2. Veri Setleri ve Kapsam
-| Veri Kaynağı | Lisans / Sürüm | Kullanılan Ölçek | Amaç |
-|---|---|---|---|
-| `mrfg/turkish-court-decisions` | CC0 (`e9062174ad`) | `20.000` Yargıtay kararı (`10.268` Hukuk Dairesi; aktif kapsam `2.841`), `17.067` AYM bireysel başvuru kararı (`5.314` kapsam içi) | Emsal karar ve sonuç dağılımı |
-| `hasankursun/turkish-legislation-corpus` | CC-BY-4.0 (`ea8d51f820`) | `899` kanun, `33.169` ayrıştırılmış madde | Kanun maddesi getirme ve doğrulama |
+## 1. Amacımız ve Kapsam
+Hukuk bilgisi olmayan kişilerin yaşadıkları bir olayı günlük dille anlatıp hangi kanun maddelerine ve yüksek mahkeme kararlarına temas ettiğini görebilmesi, avukatların da ön araştırma süresini kısaltması için çalıştık. Şu an sistemde yalnızca **İş Hukuku** (`4857`, `1475`, `7036`), **Borçlar Hukuku** (`6098` TBK), **HMK** (`6100`) ve **Anayasa / AYM bireysel başvuru** (`2709`) alanları açık (`kapsam.py`). Ceza, aile ve idare davalarını bilerek dışarıda tuttuk.
 
-Aktif kapsam şu an **İş Hukuku** (`4857`, `1475`, `7036`), **Borçlar Hukuku** (`6098` TBK), **Hukuk Muhakemeleri** (`6100` HMK) ve **Anayasa / AYM** (`2709`) ile sınırlıdır (`kapsam.py`).
+## 2. Kullandığımız Veriler
+Projede iki açık veri seti kullandık ve ikisini de sabit sürümlerden indirdik (`indir.py`, `docs/VERI.md`):
+- **Mahkeme kararları (`mrfg/turkish-court-decisions`, CC0, sürüm `e9062174ad`):** Yerel indekste `20.000` Yargıtay kararı (bunun `10.268`'i hukuk dairesi, `2.841`'i aktif iş/borçlar kapsamında) ve `17.067` AYM bireysel başvuru kararı (`5.314`'ü kapsam içi) bulunuyor.
+- **Kanunlar (`hasankursun/turkish-legislation-corpus`, CC-BY-4.0, sürüm `ea8d51f820`):** `899` kanun dosyası `lexagent_mevzuat.py` ile madde madde bölündü; toplam `33.169` madde satırı elde edildi.
 
-## 3. Yapay Zekâ ve Hibrit RAG Mimarisi
-1. **Erişim (Retrieval) Katmanı:**
-   - Sözcüksel arama (`BM25`) ile `intfloat/multilingual-e5-small` tabanlı anlamsal vektör araması **Reciprocal Rank Fusion (RRF)** yöntemiyle birleştirilir (`lexagent_core.py`, `veri_yukle.py`).
-2. **6 Ajanlı Karar Destek Akışı (`emsal_ajanlari.py`, `emsal_akis.py`):**
-   - **Ajan 1 (Olay Analiz):** Doğal dil anlatımını yapılandırır; hukuk alanını belirler ve eksik kritik bilgi varsa en fazla 2 tur ek soru sorar.
-   - **Ajan 2 (Sorgu Planlayıcı):** Olayı mevzuat ve emsal aramasına uygun alt sorulara böler (`1475 m. 14` kıdem tazminatı kuralı gibi alan korumaları içerir).
-   - **Ajan 3 (Mevzuat):** Aday maddeleri getirir, yerel tablodan doğrular ve olayla ilgililiği puanlar.
-   - **Ajan 4 (Emsal / AYM):** Yargıtay ve AYM kararlarından adayları çekip maskeli metin üzerinden özetler.
-   - **Ajan 5 (Doğrulayıcı):** Her özet ve raporda esas/karar numarasını, kanun maddesini, tırnak içi birebir alıntıyı ve iddia-metin desteğini denetler; yetersiz kaynakta Ajan 2'ye geri döner (en fazla 3 deneme).
-   - **Ajan 6 (Rapor Yazar):** Yalnızca doğrulanmış kaynaklardan olası senaryolar raporu üretir.
-3. **Mini Hukuk Asistanı (`dava_rehberi.py`):**
-   - Kullanıcının kısa sorularını doğrulanmış mevzuat, Yargıtay ve AYM kayıtlarına dayalı bağlamla yanıtlar.
-4. **Çoklu / Ücretsiz LLM Yönlendirmesi (`llm_saglayici.py`):**
-   - **Groq** (`openai/gpt-oss-20b` + `429` kota durumunda `qwen/qwen3.8-27b` ve `openai/gpt-oss-120b` döndürme), **Google Gemini** (`gemini-2.5-flash`), internetsiz yerel **Ollama** (`qwen2.5:3b`), **Grok**, **OpenAI** ve **Anthropic** desteklenir. Anahtar olmadığında veya hata durumunda kural tabanlı yedek moda düşer.
+Kararlardan hüküm/sonuç etiketlerini, atıf yapılan kanunları ve olay bölümlerini kural tabanlı olarak çıkardık (`lexagent_core.py`, `lexagent_aym.py`). Karar metinlerindeki kişi adlarını, 11 haneli sayıları ve IBAN'ları dışarı göndermeden önce `kisisel_veri_maskele()` ile maskeledik.
 
-## 4. Halüsinasyon Önleme ve Güvenlik Kuralları
-- **Atıf Doğrulama:** Rapordaki tüm kanun maddeleri yerel tablodan, tüm esas/karar numaraları getirilen kararlardan doğrulanır.
-- **Tahmin Yasağı:** "Kazanma olasılığı %X" gibi ifadeler ve kesin hüküm dili (`_YUZDE`, `_KESIN`) reddedilir; benzer karar sayısı `n < 20` ise sonuç oranı gösterilmez.
-- **KVKK Kısmi Maskeleme:** Karar metinlerindeki kişi adları (`[İSİM]`), 11 haneli numaralar (`[TCKN]`) ve IBAN'lar (`[IBAN]`) LLM çağrısı öncesinde maskelenir (`lexagent_agents.py`).
+## 3. Arama, Ajan Akışı ve Model Seçimi
+Arama tarafında iki yöntemi birlikte kullandık:
+- **Kelime araması (BM25) + Anlamsal arama (`intfloat/multilingual-e5-small`):** Türkçe metinlerde ve CPU üzerinde rahat çalıştığı için `e5-small` modelini seçtik. Yargıtay kararlarında ve mevzuatta gelen sıralamaları RRF ile birleştirdik.
+- **Çok adımlı akış (`emsal_ajanlari.py`, `emsal_akis.py`):**
+  1. Kullanıcının yazdığı olaydan olgular, talep ve alan çıkarılır. Kritik bir tarih veya bilgi eksikse en fazla 2 tur ek soru sorulur.
+  2. Olay alt sorulara bölünür (örneğin kıdem tazminatı geçiyorsa yürürlükteki `1475 m. 14`'ün atlanmaması için kod tarafında ek kontrol ekledik).
+  3. İlgili kanun maddeleri getirilir ve tablodan doğrulanır.
+  4. Yargıtay veya AYM kararları çekilip maskeli metin üzerinden özetlenir.
+  5. Doğrulama adımında özette veya raporda yer alan esas/karar numaraları, kanun maddeleri ve tırnak içi alıntılar kaynak metinlerle karşılaştırılır. Uyumsuzluk varsa LLM özeti atılır, yerine kararın kendi metninden alıntı gösterilir. Ayrıca yüzde tahmini ve kesin hüküm ifadeleri engellenir.
+  6. Son adımda doğrulanmış kaynaklardan rapor oluşturulur.
 
-## 5. Doğrulama Testleri ve Ölçüm Metrikleri
-- **Otomatik Öz Testler:** 10 modülün tamamı (`lexagent_core`, `lexagent_mevzuat`, `lexagent_agents`, `lexagent_aym`, `kapsam`, `llm_saglayici`, `emsal_ajanlari`, `emsal_akis`, `dava_rehberi`, `emsal_app`) sahte LLM ve test verisiyle ağsız `selftest()` doğrulamasından geçmektedir.
-- **Mevzuat Anlamsal Arama Ölçümü (`gelistirme/olcumler/anlamsal_olcum_v1_sonuc.txt`):** 35 hukuk sorusunda `intfloat/multilingual-e5-small` ile `hit@10` başarısı eski 20 soruda `18/20` (`%90`, BM25 `16/20`), yeni 15 soruda `15/15` (`%100`, BM25 `13/15`) olarak ölçülmüştür.
-- **AYM Sonuç Dağılımı Ölçümü (`gelistirme/olcumler/aym_olcum_v1_sonuc.txt`):** `17.067` AYM kararı üzerinde `3.000`'er örneklemli sıkı (aynı gün+bölüm hariç) bir-dışarıda testinde BM25 komşu dağılımı esas kararlarda `AUC 0.772–0.777` (Brier `0.0912–0.0960`, hak türü tabanı `0.560–0.580`), başvuru düzeyinde `AUC 0.782` (Brier `0.1855`) vermiştir.
+Model tarafında tek bir sağlayıcıya bağımlı kalmamak için `llm_saglayici.py` içinde Groq (`openai/gpt-oss-20b` + kota sınırında `qwen/qwen3.8-27b` ve `openai/gpt-oss-120b` geçişi), Gemini (`gemini-2.5-flash`) ve bilgisayarda internetsiz çalışan Ollama desteğini yazdık. Hiçbir API anahtarı çalışmasa bile sistem kural tabanlı yedek modla rapor üretmeye devam ediyor.
+
+## 4. Testlerimiz ve Ölçümlerimiz
+- **Birim ve akış testleri:** Projede yer alan 10 modülün tamamında (`lexagent_*`, `kapsam`, `llm_saglayici`, `emsal_ajanlari`, `emsal_akis`, `dava_rehberi`, `emsal_app`) sahte yanıtlarla ağsız `selftest()` testleri çalıştırıyoruz. Uydurma esas numarası (`E. 2099/77`), metinde olmayan tırnak içi alıntı ve yüzde tahmini içeren sahte çıktıları bilerek verip sistemin bunları yakaladığını doğruladık.
+- **Mevzuat arama ölçümü (`gelistirme/olcumler/anlamsal_olcum_v1_sonuc.txt`):** Hazırladığımız 35 hukuk sorusunda `e5-small` anlamsal arama, ilk 10 sonuçta eski 20 soruda `18/20` (BM25 `16/20`), yeni 15 soruda `15/15` (BM25 `13/15`) doğru maddeyi buldu.
+- **AYM sonuç dağılımı ölçümü (`gelistirme/olcumler/aym_olcum_v1_sonuc.txt`):** `17.067` karar üzerinde aynı gün ve bölüm kararlarını dışarıda bırakan sıkı bir-dışarıda testinde (`n=3000`) komşu karar dağılımı esas kararlarda `AUC 0.772–0.777` (Brier `0.0912–0.0960`), başvuru düzeyinde `AUC 0.782` (Brier `0.1855`) verdi.
+
+## 5. Bilinen Sınırlılıklar
+- Yalnızca Türkçe metinlerde çalışır.
+- İndeks `20.000` Yargıtay kararlık örneklemdir; 9,82 milyon kararın tamamı yerel bellekte tutulmaz.
+- Hazır veri paketinde mevzuat gömme dosyası ayrıca üretilmedikçe mevzuat araması yalnızca kelime eşleşmesiyle çalışır.
+- Çıktılar ön değerlendirme ve araştırma amaçlıdır; hukuki danışmanlık yerine geçmez.
