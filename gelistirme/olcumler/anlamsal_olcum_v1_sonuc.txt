@@ -1,0 +1,28 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 2451.56it/s]
+MEVZUAT BM25 (v1.2)          eski 20: hit@1 12/20  hit@3 14/20  hit@10 16/20
+MEVZUAT BM25 (v1.2)          yeni 15: hit@1 8/15  hit@3 11/15  hit@10 13/15
+MEVZUAT anlamsal             eski 20: hit@1 14/20  hit@3 17/20  hit@10 18/20
+MEVZUAT anlamsal             yeni 15: hit@1 9/15  hit@3 11/15  hit@10 15/15
+MEVZUAT karma RRF 1:1        eski 20: hit@1 11/20  hit@3 14/20  hit@10 17/20
+MEVZUAT karma RRF 1:1        yeni 15: hit@1 7/15  hit@3 12/15  hit@10 13/15
+MEVZUAT karma RRF BM25 2:1   eski 20: hit@1 11/20  hit@3 14/20  hit@10 17/20
+MEVZUAT karma RRF BM25 2:1   yeni 15: hit@1 8/15  hit@3 11/15  hit@10 13/15
+MEVZUAT karma RRF 1:2        eski 20: hit@1 12/20  hit@3 14/20  hit@10 17/20
+MEVZUAT karma RRF 1:2        yeni 15: hit@1 7/15  hit@3 12/15  hit@10 13/15
+   'haksız fiil sorumluluğu': anlamsal ilk 3 = ['TTK m. 632', 'TBK m. 49', 'TTK m. 57']
+   'vekaletname ile temsil yetkisi': anlamsal ilk 3 = ['HMK m. 76', 'HMK m. 77', 'TBK m. 508']
+   'zamanaşımı süresi on yıl': anlamsal ilk 3 = ['TBK m. 146', 'TTK m. 1482', 'TBK m. 73']
+AYM esas     sorgu=konu  BM25           AUC 0.780  Brier 0.0913  (n=3000)
+AYM esas     sorgu=konu  anlamsal       AUC 0.730  Brier 0.0972  (n=3000)
+AYM esas     sorgu=konu  karma RRF 1:1  AUC 0.781  Brier 0.0913  (n=3000)
+AYM esas     sorgu=olay  BM25           AUC 0.777  Brier 0.0913  (n=3000)
+AYM esas     sorgu=olay  anlamsal       AUC 0.763  Brier 0.0930  (n=3000)
+AYM esas     sorgu=olay  karma RRF 1:1  AUC 0.768  Brier 0.0923  (n=3000)
+AYM başvuru  sorgu=konu  BM25           AUC 0.720  Brier 0.2264  (n=3000)
+AYM başvuru  sorgu=konu  anlamsal       AUC 0.664  Brier 0.2530  (n=3000)
+AYM başvuru  sorgu=konu  karma RRF 1:1  AUC 0.713  Brier 0.2313  (n=3000)
+AYM başvuru  sorgu=olay  BM25           AUC 0.782  Brier 0.1855  (n=3000)
+AYM başvuru  sorgu=olay  anlamsal       AUC 0.765  Brier 0.1923  (n=3000)
+AYM başvuru  sorgu=olay  karma RRF 1:1  AUC 0.784  Brier 0.1849  (n=3000)
+BİTTİ

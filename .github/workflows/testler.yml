@@ -1,0 +1,30 @@
+# Her push ve pull request'te: modül öz testleri + sahte veriyle (ağ ve model gerekmeden) uçtan uca harness'ler.
+name: testler
+on:
+  push:
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Bağımlılıklar (PyTorch ve sentence-transformers gerekmez; harness yedek kodlayıcıyı sınar)
+        run: pip install "gradio>=4.44" pandas numpy pyarrow huggingface_hub datasets python-docx pypdf openpyxl
+      - name: Modül öz testleri
+        run: for m in lexagent_core lexagent_mevzuat lexagent_agents lexagent_aym; do python -c "import $m; $m.selftest()"; done
+      - name: Üretilen dosyalar güncel mi (demo.py, indir.py, kurulum.sh, calistir.sh)
+        run: |
+          python gelistirme/gen_yerel.py gelistirme/defterler/emsalai_demo_v6.ipynb gelistirme/defterler/lexagent_veri_indir_v1.ipynb .
+          git diff --exit-code -- demo.py indir.py kurulum.sh calistir.sh BENIOKU.md || (echo "Üretilen dosyalar defterle uyuşmuyor: gen_yerel.py ile yeniden üretip commit edin"; exit 1)
+      - name: Demo harness (mini ve drive)
+        run: |
+          python gelistirme/harness_demo.py $PWD/gelistirme/defterler/emsalai_demo_v6.ipynb mini
+          python gelistirme/harness_demo.py $PWD/gelistirme/defterler/emsalai_demo_v6.ipynb drive
+      - name: Yerel paket harness (indir.py + demo.py)
+        run: python gelistirme/harness_yerel.py $PWD
+      - name: İndirme defteri harness
+        run: python gelistirme/harness_indir.py $PWD/gelistirme/defterler/lexagent_veri_indir_v1.ipynb tam

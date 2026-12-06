@@ -1,0 +1,216 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""EmsalAI - veri seti ve mevzuat indirme (yerel)
+Bu dosya Colab defteriyle AYNI mantığı çalıştırır (otomatik üretildi); yalnızca dosya yolları yereldir."""
+import os, sys, time, json, hashlib, importlib, shutil
+KOD_DIR = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, KOD_DIR)
+os.chdir(KOD_DIR)
+DRIVE_DIR = os.environ.get("LEXAGENT_VERI", os.path.join(KOD_DIR, "veri"))   # Colab'daki Drive klasörünün karşılığı
+os.makedirs(DRIVE_DIR, exist_ok=True)
+
+
+# ===================== AYARLAR =====================
+REPO = "mrfg/turkish-court-decisions"
+KLASORLER = None        # None = hepsi. Örn. ["emsal", "aym_bb", "aym_norm", "danistay"] (yer azsa Yargıtay'ı sonra indir)
+MEVZUAT_REPO = "hasankursun/turkish-legislation-corpus"
+HEDEF = f"{DRIVE_DIR}/hf_veri"              # pilot hattı da Yargıtay dosyalarını buradan okur
+MEVZUAT_DIR = f"{DRIVE_DIR}/mevzuat"
+GECICI = os.path.join(DRIVE_DIR, "_gecici")   # indirme sırasında geçici klasör
+YER_KONTROLU = True     # Drive'da yer olduğundan eminsen ve kontrol yanlış uyarı veriyorsa False yap
+RAPOR = {}
+
+for d in (DRIVE_DIR, HEDEF, MEVZUAT_DIR, GECICI):
+    os.makedirs(d, exist_ok=True)
+
+import lexagent_core as lx, lexagent_mevzuat as mz
+importlib.reload(lx); importlib.reload(mz)
+lx.selftest(); mz.selftest()
+
+
+# ---- 1) Dosya listesi, sürüm sabitleme, yer kontrolü
+from huggingface_hub import HfApi, hf_hub_download
+api = HfApi()
+REV_SABIT = "e9062174adcdee8386b94cebd01df7264268e86b"   # projenin kullandığı sürüm
+REV = os.environ.get("LEXAGENT_HF_SURUM", REV_SABIT)
+if REV == "en_guncel":
+    REV = api.dataset_info(REPO).sha
+try:
+    api.dataset_info(REPO, revision=REV)
+except Exception as e:
+    print(f"⚠ Sabit veri sürümü ({REV[:10]}) kaynakta bulunamadı; en güncel sürüm indirilecek ({type(e).__name__}).")
+    REV = api.dataset_info(REPO).sha                 # bu sürüm sabitlenir: tüm dosyalar aynı sürümden gelir
+DOSYALAR = []
+for o in api.list_repo_tree(REPO, repo_type="dataset", path_in_repo="data", recursive=True, revision=REV):
+    yol = getattr(o, "path", "")
+    if not yol.endswith(".parquet"):
+        continue
+    klasor = yol.split("/")[1]
+    if KLASORLER and klasor not in KLASORLER:
+        continue
+    lfs = getattr(o, "lfs", None)
+    sha = getattr(lfs, "sha256", None) if lfs is not None and not isinstance(lfs, dict) else (lfs or {}).get("sha256")
+    DOSYALAR.append({"yol": yol, "klasor": klasor, "boyut": int(getattr(o, "size", 0) or 0), "sha256": sha})
+assert DOSYALAR, "Dosya listesi boş geldi (KLASORLER ayarını kontrol et)."
+
+def hedef_yolu(d): return os.path.join(HEDEF, d["yol"])
+def tamam_mi(d):
+    p = hedef_yolu(d)
+    return os.path.exists(p) and os.path.getsize(p) == d["boyut"]
+
+kalan = [d for d in DOSYALAR if not tamam_mi(d)]
+gerekli = sum(d["boyut"] for d in kalan)
+bos_drive = shutil.disk_usage(DRIVE_DIR).free
+bos_yerel = shutil.disk_usage(DRIVE_DIR).free
+GB = 1024 ** 3
+print(f"Sürüm: {REV[:10]} | dosya: {len(DOSYALAR)} | toplam: {sum(d['boyut'] for d in DOSYALAR)/GB:.2f} GB")
+ozet = {}
+for d in DOSYALAR:
+    o = ozet.setdefault(d["klasor"], [0, 0]); o[0] += 1; o[1] += d["boyut"]
+for k, (n, b) in sorted(ozet.items()):
+    print(f"  {k:12s} {n:3d} dosya  {b/GB:6.2f} GB")
+print(f"İndirilecek: {len(kalan)} dosya, {gerekli/GB:.2f} GB | Disk boş: {bos_drive/GB:.1f} GB | (geçici için aynı disk): {bos_yerel/GB:.1f} GB")
+if YER_KONTROLU and gerekli > bos_drive * 0.97:
+    raise SystemExit(f"⛔ Diskte yer yetmiyor ({gerekli/GB:.1f} GB gerekli, {bos_drive/GB:.1f} GB boş). "
+                     "Diskte yer aç veya AYARLAR'da KLASORLER ile bir kısmını seç, sonra yeniden çalıştır. (Yer olduğundan eminsen YER_KONTROLU = False.)")
+RAPOR.update(surum=REV[:10], dosya_sayisi=len(DOSYALAR), toplam_gb=round(sum(d["boyut"] for d in DOSYALAR) / GB, 2),
+             klasorler={k: n for k, (n, b) in ozet.items()})
+
+# ---- 2) İndir → doğrula (boyut + SHA-256 + parquet okunabilir) → Drive'a kopyala. Yeniden çalıştırılabilir.
+import pyarrow.parquet as pq
+
+def sha256_dosya(p, blok=8 * 1024 * 1024):
+    h = hashlib.sha256()
+    with open(p, "rb") as f:
+        while True:
+            b = f.read(blok)
+            if not b: break
+            h.update(b)
+    return h.hexdigest()
+
+MANIFEST_YOL = f"{HEDEF}/manifest_v1.json"
+MANIFEST = json.load(open(MANIFEST_YOL)) if os.path.exists(MANIFEST_YOL) else {}
+HATALI = []
+t_bas = time.time()
+for j, d in enumerate(DOSYALAR, start=1):
+    etiket = f"[{j}/{len(DOSYALAR)}] {d['yol']} ({d['boyut']/GB:.2f} GB)"
+    if tamam_mi(d) and MANIFEST.get(d["yol"], {}).get("dogrulandi"):
+        print(etiket, "→ zaten var, atlandı"); continue
+    for deneme in range(3):
+        try:
+            t0 = time.time()
+            yerel = hf_hub_download(REPO, d["yol"], repo_type="dataset", revision=REV, local_dir=GECICI)
+            assert os.path.getsize(yerel) == d["boyut"], "boyut uyuşmuyor"
+            if d["sha256"]:
+                assert sha256_dosya(yerel) == d["sha256"], "SHA-256 uyuşmuyor (dosya bozuk)"
+            meta = pq.ParquetFile(yerel).metadata
+            hedef = hedef_yolu(d); os.makedirs(os.path.dirname(hedef), exist_ok=True)
+            os.replace(yerel, hedef)
+            assert os.path.getsize(hedef) == d["boyut"], "Drive kopyası eksik"
+            MANIFEST[d["yol"]] = {"boyut": d["boyut"], "sha256": d["sha256"], "satir": meta.num_rows,
+                                  "kolonlar": meta.schema.names, "surum": REV, "dogrulandi": True,
+                                  "tarih": time.strftime("%Y-%m-%d %H:%M")}
+            json.dump(MANIFEST, open(MANIFEST_YOL, "w"), ensure_ascii=False, indent=1)
+            print(f"{etiket} → tamam, {meta.num_rows:,} satır, {time.time()-t0:.0f} sn")
+            break
+        except Exception as e:
+            print(f"{etiket} → deneme {deneme+1} başarısız: {type(e).__name__}: {str(e)[:120]}")
+            time.sleep(5)
+    else:
+        HATALI.append(d["yol"])
+shutil.rmtree(GECICI, ignore_errors=True)
+print(f"\nSüre: {(time.time()-t_bas)/60:.1f} dk | hatalı: {len(HATALI)}")
+if HATALI:
+    print("⚠ Bu dosyalar indirilemedi; bu hücreyi yeniden çalıştır:", HATALI)
+satir = {}
+for d in DOSYALAR:
+    m = MANIFEST.get(d["yol"])
+    if m: satir[d["klasor"]] = satir.get(d["klasor"], 0) + m["satir"]
+print("Klasör başına satır:", satir)
+RAPOR.update(hatali=HATALI, satir=satir, tamamlanan=sum(1 for d in DOSYALAR if tamam_mi(d)))
+
+# ---- 3) Mevzuat: yürürlükteki kanunlar → madde tablosu
+from datasets import load_dataset
+MEV_REV_SABIT = "ea8d51f82047a25ffc547ae1aaaa08b077d70a9d"   # projenin kullandığı mevzuat sürümü
+MEV_REV = os.environ.get("LEXAGENT_HF_MEVZUAT_SURUM", MEV_REV_SABIT)
+if MEV_REV == "en_guncel":
+    MEV_REV = HfApi().dataset_info(MEVZUAT_REPO).sha
+try:
+    HfApi().dataset_info(MEVZUAT_REPO, revision=MEV_REV)
+except Exception as e:
+    print(f"⚠ Sabit mevzuat sürümü ({MEV_REV[:10]}) bulunamadı; en güncel sürüm indirilecek ({type(e).__name__}).")
+    MEV_REV = HfApi().dataset_info(MEVZUAT_REPO).sha
+kanun_df = load_dataset(MEVZUAT_REPO, split="train", revision=MEV_REV).to_pandas()
+print("Kanun sayısı:", len(kanun_df), "| sütunlar:", list(kanun_df.columns))
+MADDE = mz.maddeler_tablosu(kanun_df)
+kanun_df.to_parquet(f"{MEVZUAT_DIR}/kanunlar_v1.parquet")
+MADDE.to_parquet(f"{MEVZUAT_DIR}/mevzuat_maddeler_v1.parquet")
+json.dump({"kaynak": MEVZUAT_REPO, "surum": MEV_REV, "tarih": time.strftime("%Y-%m-%d"), "lisans": "CC-BY-4.0 (atıf gerekli)",
+           "not": "Resmî metin değildir; güncellik mevzuat.gov.tr'den kontrol edilmelidir."},
+          open(f"{MEVZUAT_DIR}/kaynak_v1.json", "w"), ensure_ascii=False, indent=1)
+
+ARS = mz.MevzuatArsivi(MADDE)
+sayim = MADDE.groupby("kanun_no").size()
+maddesiz = kanun_df[~kanun_df["text"].map(lambda t: bool(mz._MADDE_BAS.search(str(t))))]
+print(f"Madde: {len(MADDE):,} | kanun (madde ayrıştırılan): {MADDE['kanun_no'].nunique()} | değiştirici kanun: "
+      f"{int(MADDE.groupby('kanun_no')['degistirici'].first().sum())} | başlığı bulunan madde: %{(MADDE['baslik'] != '').mean()*100:.0f}")
+print("Madde bulunamayan kanun:", len(maddesiz), list(maddesiz['text'].str[:60].head(5)))
+TEMEL = ["ANAYASA", "TCK", "CMK", "HMK", "TBK", "TTK", "TMK", "İİK", "İYUK", "İK", "KVKK", "TKHK", "FSEK", "SGK"]
+temel = {k: int(sayim.get(mz.KISALTMA[k], 0)) for k in TEMEL}
+print("Temel kanunlarda madde sayısı:", temel)
+ORNEK = [("ANAYASA", "2"), ("TBK", "344"), ("İK", "17"), ("TCK", "53"), ("HMK", "297"), ("BK", "125")]
+ornekler = []
+for k, n in ORNEK:
+    g = ARS.getir(k, n)
+    ornekler.append(f"{k} {n}: " + (f"[{g['baslik']}] {g['metin'][:160]}" if g["bulundu"] else f"YOK ({g['neden']})"))
+print("\n".join(ornekler))
+ara_ornek = []
+for q in ["kıdem tazminatı hesaplanması", "kira bedelinin tespiti", "kişisel verilerin işlenme şartları"]:
+    ara_ornek.append(q + " → " + " | ".join(ARS.kunye(i) for i, _ in ARS.ara(q, k=3)))
+print("\n".join(ara_ornek))
+RAPOR["mevzuat"] = {"surum": MEV_REV[:10], "kanun": len(kanun_df), "madde": len(MADDE), "maddesiz_kanun": len(maddesiz),
+                    "baslik_orani": round(float((MADDE["baslik"] != "").mean()), 2), "temel": temel,
+                    "ornekler": ornekler, "arama": ara_ornek}
+
+# ---- 4) AYM ve Danıştay yapı taraması (yalnızca okuma; sonuç çıkarıcı bir sonraki adımda yazılacak)
+import re, pandas as pd
+def klasor_ornek(klasor, n=3000):
+    yollar = [hedef_yolu(d) for d in DOSYALAR if d["klasor"] == klasor and tamam_mi(d)]
+    if not yollar: return None
+    pf = pq.ParquetFile(yollar[0])
+    kol = [c for c in ["court", "esas_no", "karar_no", "year", "text"] if c in pf.schema.names]
+    parcalar, toplam = [], 0
+    for i in range(pf.num_row_groups):
+        p = pf.read_row_group(i, columns=kol).to_pandas(); parcalar.append(p); toplam += len(p)
+        if toplam >= n: break
+    return pd.concat(parcalar, ignore_index=True).head(n)
+
+KALIPLAR = {
+    "olay_ve_olgular": r"OLAY\s+VE\s+OLGULAR", "inceleme_gerekce": r"İNCELEME\s+VE\s+GEREKÇE", "hukum_basligi": r"\bHÜKÜM\b",
+    "ihlal_edildigine": r"İHLAL\s+EDİLDİĞİNE", "ihlal_edilmedigine": r"İHLAL\s+EDİLMEDİĞİNE",
+    "kabul_edilemez": r"KABUL\s+EDİLEMEZ\s+OLDUĞUNA", "dusmesine": r"DÜŞMESİNE", "iptaline": r"İPTALİNE",
+    "reddine": r"REDDİNE", "onanmasina": r"ONANMASINA", "bozulmasina": r"BOZULMASINA", "kabulune": r"KABULÜNE",
+}
+YAPI = {}
+for k in ["aym_bb", "aym_norm", "danistay"]:
+    o = klasor_ornek(k)
+    if o is None:
+        print(k, ": dosya yok"); continue
+    tx = o["text"].astype(str)
+    oran = {a: round(float(tx.str.contains(d, regex=True).mean()), 3) for a, d in KALIPLAR.items()}
+    YAPI[k] = {"ornek": len(o), "medyan_uzunluk": int(tx.str.len().median()), "kaliplar": oran,
+               "daireler": o["court"].astype(str).value_counts().head(5).to_dict() if "court" in o else {}}
+    print(f"\n## {k}: örnek {len(o)}, medyan uzunluk {YAPI[k]['medyan_uzunluk']}")
+    print("   kalıp oranları:", oran)
+    r = o.iloc[len(o) // 2]
+    t = str(r["text"]); h = t.rfind("HÜKÜM")
+    print("   ÖRNEK BAŞ:", re.sub(r"\s+", " ", t[:400]))
+    print("   ÖRNEK SON:", re.sub(r"\s+", " ", t[h:h + 500] if h > 0 else t[-500:]))
+RAPOR["yapi"] = YAPI
+
+# ---- 5) RAPOR (kopyalayıp gönder) ve Drive'a yazma garantisi
+json.dump(RAPOR, open(f"{DRIVE_DIR}/veri_raporu_v1.json", "w"), ensure_ascii=False, indent=1, default=str)
+print("=== RAPOR ===")
+print(json.dumps(RAPOR, ensure_ascii=False, indent=1, default=str))
+print("=== RAPOR SONU ===")
+print(f"Rapor kaydedildi: {DRIVE_DIR}/veri_raporu_v1.json")

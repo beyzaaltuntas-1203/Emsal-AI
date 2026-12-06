@@ -1,0 +1,13 @@
+# Çalışma zamanı (kurulum.sh bunları kurar). PyTorch'u kurulum.sh İŞLEMCİ sürümüyle ayrıca kurar:
+#   pip install torch --index-url https://download.pytorch.org/whl/cpu
+gradio>=4.44
+pandas
+numpy
+pyarrow
+huggingface_hub
+datasets
+python-docx
+pypdf
+anthropic
+sentence-transformers
+openpyxl

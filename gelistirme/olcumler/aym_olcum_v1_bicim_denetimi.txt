@@ -1,0 +1,30 @@
+Karar: 17067 (24 sn) | sonuç: {'IHLAL': 9602, 'KABUL_EDILEMEZ': 5506, 'IHLAL_YOK': 1166, 'DUSME': 382, 'KARMA': 182, 'KOTUYE_RED': 122, 'BULUNAMADI': 102, 'ITIRAZ_RED': 5}
+
+# Biçim: klasik (OLAY VE OLGULAR) 11969 | kısa biçim (ÖZET) 5098
+  ihlal oranı (esas): klasik 0.879 | kısa 0.918
+
+## esas (ihlal / ihlal yok) | sorgu: konu | SIKI (aynı gün+bölüm hariç)
+   değerlendirilen 2666 (atlanan 334) | pozitif oranı 0.87
+   AUC komşu dağılımı : 0.774
+   AUC hak türü tabanı: 0.538   | AUC yıl tabanı: 0.555
+   Brier komşu 0.1004 | hak türü 0.1102 | sabit oran 0.1133
+
+## esas (ihlal / ihlal yok) | sorgu: olay | SIKI (aynı gün+bölüm hariç)
+   değerlendirilen 2999 (atlanan 1) | pozitif oranı 0.88
+   AUC komşu dağılımı : 0.764
+   AUC hak türü tabanı: 0.576   | AUC yıl tabanı: 0.566
+   Brier komşu 0.0961 | hak türü 0.1020 | sabit oran 0.1059
+
+## başvuru (ihlal / ihlal yok + kabul edilemez) | sorgu: konu | SIKI (aynı gün+bölüm hariç)
+   değerlendirilen 2775 (atlanan 225) | pozitif oranı 0.53
+   AUC komşu dağılımı : 0.751
+   AUC hak türü tabanı: 0.541   | AUC yıl tabanı: 0.524
+   Brier komşu 0.2037 | hak türü 0.2348 | sabit oran 0.2497
+
+## başvuru (ihlal / ihlal yok + kabul edilemez) | sorgu: olay | SIKI (aynı gün+bölüm hariç)
+   değerlendirilen 3000 (atlanan 0) | pozitif oranı 0.56
+   AUC komşu dağılımı : 0.746
+   AUC hak türü tabanı: 0.582   | AUC yıl tabanı: 0.542
+   Brier komşu 0.2004 | hak türü 0.2236 | sabit oran 0.2463
+
+Toplam süre: 0.9 dk

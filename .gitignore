@@ -1,0 +1,37 @@
+# ---- Veri: GitHub'a YÜKLENMEZ (boyut + lisans + KVKK). Nasıl edinileceği: docs/VERI.md
+veri/*
+!veri/README.md
+*.parquet
+*.npy
+*.jsonl
+*.tar
+*.tar.sha256
+*.bundle
+
+# ---- Python ortamı ve önbellekler
+.venv/
+.gradio/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# ---- Çalışma çıktıları
+indir_kayit.txt
+tani_v1.py
+tani_v1_cikti.txt
+gelistirme/h_*/
+gelistirme/hi_*/
+gelistirme/hy/
+gelistirme/ekran*/
+*.png
+*.log
+
+# ---- Ölçüm gizliliği: cevap anahtarı ve doldurulmuş şablonlar depoya GİRMEZ
+# (anahtarı gören kişi ölçümü bozar; şablonlarda kısmen maskeli kişisel veri var)
+gelistirme/olcumler/*anahtar*.csv
+gelistirme/olcumler/*.xlsx
+*.xlsx
+
+# ---- Sırlar
+.env
+*.key
