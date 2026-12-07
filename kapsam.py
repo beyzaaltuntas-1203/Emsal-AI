@@ -25,7 +25,8 @@ YARDIMCI_KANUNLAR = {6100}
 # Yargıtay kararlarında alan sinyalleri (küçük harfe çevrilmiş metinde aranır)
 SINYALLER = {
     "is": r"4857\s+sayılı|\biş\s+kanunu|1475\s+sayılı|7036\s+sayılı|kıdem\s+tazminat|ihbar\s+tazminat|işe\s+iade"
-          r"|iş\s+sözleşmesi|iş\s+akdi|fazla\s+(?:çalışma|mesai)|işçilik\s+alacak|işçi\s+alacak|iş\s+mahkemesi",
+          r"|iş\s+sözleşmesi|iş\s+akdi|fazla\s+(?:çalışma|mesai)|işçilik\s+alacak|işçi\s+alacak|iş\s+mahkemesi"
+          r"|iş\s+kazası|meslek\s+hastalığ|hizmet\s+tespit",
     "borclar": r"6098\s+sayılı|türk\s+borçlar\s+kanunu|\btbk\b|818\s+sayılı|kira\s+(?:bedel|sözleşme|akdi|tespit|artış)"
                r"|tahliye|haksız\s+fiil|manevi\s+tazminat|maddi\s+tazminat|eser\s+sözleşme|kefalet|ödünç",
     "aile": r"boşanma|nafaka|velayet|mal\s+rejimi|katılma\s+alacağı|evlilik\s+birliği|ziynet|kişisel\s+ilişki|aile\s+mahkemesi",

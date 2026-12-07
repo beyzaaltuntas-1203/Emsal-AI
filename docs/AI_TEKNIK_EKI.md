@@ -25,12 +25,49 @@ Arama tarafında iki yöntemi birlikte kullandık:
 
 Model tarafında tek bir sağlayıcıya bağımlı kalmamak için `llm_saglayici.py` içinde Groq (`openai/gpt-oss-20b` + kota sınırında `qwen/qwen3.8-27b` ve `openai/gpt-oss-120b` geçişi), Gemini (`gemini-2.5-flash`) ve bilgisayarda internetsiz çalışan Ollama desteğini yazdık. Hiçbir API anahtarı çalışmasa bile sistem kural tabanlı yedek modla rapor üretmeye devam ediyor.
 
-## 4. Testlerimiz ve Ölçümlerimiz
+## 4. Sistem Çalışma Şeması ve Modül Ağacı
+
+```mermaid
+flowchart TD
+    U["Kullanıcı Olay Anlatımı (emsal_app.py)"] --> A1["Ajan 1: Olay Analiz (emsal_ajanlari.py)"]
+    A1 --> K{"Kapsam İçi mi? (İş / Borçlar / Anayasa)"}
+    K -- "Hayır" --> KD["Kapsam Dışı Bilgisi"]
+    K -- "Evet" --> ES{"Kritik Bilgi Eksik mi? (en fazla 2 tur)"}
+    ES -- "Evet" --> SR["Kullanıcıya Ek Soru Sor"]
+    SR --> A1
+    ES -- "Hayır" --> A2["Ajan 2: Sorgu Planlayıcı (Alt Sorular + Kanun Filtresi)"]
+    A2 --> A3["Ajan 3: Mevzuat Arama (BM25 / Vektör + Tablodan Doğrulama)"]
+    A2 --> A4["Ajan 4: Emsal & AYM Arama (BM25 + e5-small + RRF)"]
+    A3 --> A5["Ajan 5: Doğrulayıcı (Esas/Karar No, Madde, Alıntı Kontrolü)"]
+    A4 --> A5
+    A5 -- "Yetersiz Kaynak (en fazla 3 deneme)" --> A2
+    A5 -- "Doğrulandı" --> A6["Ajan 6: Rapor Yazar (LLM veya Şablon Yedek Mod)"]
+    A6 --> R["Doğrulanmış Kaynaklı Karar Destek Raporu"]
+```
+
+```text
+EmsalAI/
+├── emsal_app.py          # 4 sekmeli Gradio arayüzü + köşede yüzen Mini Hukuk Botu
+├── dava_rehberi.py       # 8 hazır dava örneği rehberi ve RAG destekli MiniAsistan
+├── emsal_ajanlari.py     # Ajan 1 (Olay Analiz) ve Ajan 2 (Sorgu Planlayıcı)
+├── emsal_akis.py         # Ajan 3-6 akışı, geri dönüş döngüsü ve halüsinasyon denetimi
+├── llm_saglayici.py      # Groq (çoklu model), Gemini, Ollama, Grok, OpenAI, Anthropic + yedek mod
+├── veri_yukle.py         # Yargıtay, Mevzuat ve AYM veri/indeks yükleyici
+├── kapsam.py             # Aktif hukuk alanları ve kanun/karar filtreleme kuralları
+├── lexagent_core.py      # Sonuç çıkarıcı, BM25, RRF birleştirme ve istatistik
+├── lexagent_mevzuat.py   # Kanun metinlerini maddelere bölme ve atıf doğrulama
+├── lexagent_aym.py       # AYM bireysel başvuru konu/olay ve hak türü çıkarımı
+├── lexagent_agents.py    # KVKK kısmi maskeleme, künye ve madde doğrulama yardımcıları
+├── indir.py / teshis.py  # Veri indirme ve veri/kapsam tanı betiği
+└── docs/                 # VERI.md ve AI_TEKNIK_EKI.md
+```
+
+## 5. Testlerimiz ve Ölçümlerimiz
 - **Birim ve akış testleri:** Projede yer alan 10 modülün tamamında (`lexagent_*`, `kapsam`, `llm_saglayici`, `emsal_ajanlari`, `emsal_akis`, `dava_rehberi`, `emsal_app`) sahte yanıtlarla ağsız `selftest()` testleri çalıştırıyoruz. Uydurma esas numarası (`E. 2099/77`), metinde olmayan tırnak içi alıntı ve yüzde tahmini içeren sahte çıktıları bilerek verip sistemin bunları yakaladığını doğruladık.
 - **Mevzuat arama ölçümü (`gelistirme/olcumler/anlamsal_olcum_v1_sonuc.txt`):** Hazırladığımız 35 hukuk sorusunda `e5-small` anlamsal arama, ilk 10 sonuçta eski 20 soruda `18/20` (BM25 `16/20`), yeni 15 soruda `15/15` (BM25 `13/15`) doğru maddeyi buldu.
 - **AYM sonuç dağılımı ölçümü (`gelistirme/olcumler/aym_olcum_v1_sonuc.txt`):** `17.067` karar üzerinde aynı gün ve bölüm kararlarını dışarıda bırakan sıkı bir-dışarıda testinde (`n=3000`) komşu karar dağılımı esas kararlarda `AUC 0.772–0.777` (Brier `0.0912–0.0960`), başvuru düzeyinde `AUC 0.782` (Brier `0.1855`) verdi.
 
-## 5. Bilinen Sınırlılıklar
+## 6. Bilinen Sınırlılıklar
 - Yalnızca Türkçe metinlerde çalışır.
 - İndeks `20.000` Yargıtay kararlık örneklemdir; 9,82 milyon kararın tamamı yerel bellekte tutulmaz.
 - Hazır veri paketinde mevzuat gömme dosyası ayrıca üretilmedikçe mevzuat araması yalnızca kelime eşleşmesiyle çalışır.

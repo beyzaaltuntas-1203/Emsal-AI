@@ -22,11 +22,11 @@ import llm_saglayici
 
 ORNEK_KARTLAR = [
     ("💼 Kıdem & İhbar (İş)", dr.DAVA_ORNEKLERI[0]["ornek_metin"]),
-    ("⏱️ Fazla Mesai (İş)", dr.DAVA_ORNEKLERI[1]["ornek_metin"]),
+    ("⏱️ Fazla Mesai & İzin (İş)", dr.DAVA_ORNEKLERI[1]["ornek_metin"]),
     ("🏭 İşe İade (İş)", dr.DAVA_ORNEKLERI[2]["ornek_metin"]),
-    ("🏠 Kira Artışı (TBK)", dr.DAVA_ORNEKLERI[3]["ornek_metin"]),
-    ("🔑 Kiracı Tahliye (TBK)", dr.DAVA_ORNEKLERI[4]["ornek_metin"]),
-    ("🛡️ Haksız Fiil (TBK)", dr.DAVA_ORNEKLERI[5]["ornek_metin"]),
+    ("🏗️ İş Kazası (21. HD)", dr.DAVA_ORNEKLERI[3]["ornek_metin"]),
+    ("🚗 Trafik Kazası (17. HD)", dr.DAVA_ORNEKLERI[4]["ornek_metin"]),
+    ("🏠 Kira Artışı (TBK 344)", dr.DAVA_ORNEKLERI[5]["ornek_metin"]),
     ("⚖️ Makul Süre (AYM)", dr.DAVA_ORNEKLERI[6]["ornek_metin"]),
     ("🗣️ İfade Özgürlüğü (AYM)", dr.DAVA_ORNEKLERI[7]["ornek_metin"]),
 ]
@@ -205,7 +205,7 @@ class Oturum:
         if s["durum"] == "tamam":
             uyari = ""
             if s["rapor_kaynak"] == "kural" and s.get("llm_hata") and llm_saglayici.hazir_saglayicilar():
-                uyari = f" ⚠ Dil modeli yanıt vermedi (`{s['llm_hata']}`), şablon rapora düşüldü — **API Anahtarı & Ayarlar** sekmesinden bağlantıyı test edebilirsiniz."
+                uyari = " ⚠ Dil modeli şu an yanıt vermediği için doğrulanmış kaynaklı şablon rapora geçildi."
             return {"durum": f"Rapor hazır. Kaynaklar doğrulandı (deneme sayısı: {s['deneme']}). Rapor kaynağı: {s['rapor_kaynak']}.{uyari}",
                     "soru": "", "rapor": s["rapor_md"], "iz": iz, "bekleyen": None}
         return {"durum": s["mesaj"], "soru": "", "rapor": "", "iz": iz, "bekleyen": None}
@@ -272,19 +272,26 @@ def arayuz_kur(oturum, ozet, asistan=None, paylas=False):
     if asistan is None:
         akis = oturum.akis
         asistan = dr.MiniAsistan(akis.ars, akis.mev, getattr(akis, "aym_df", None), getattr(akis, "aym_bm25", None))
-    ayarlar_kilitli = bool(paylas) and os.environ.get("EMSAL_AYAR_ACIK", "0") != "1"
+    ayarlar_goster = os.environ.get("EMSAL_AYAR_ACIK", "0") == "1"
+    ayarlar_kilitli = bool(paylas) and not ayarlar_goster
 
     v = llm_saglayici.VARSAYILAN_MODELLER
     mevcut_secim = (os.environ.get("LLM_SAGLAYICI") or "otomatik").strip().lower()
     if mevcut_secim not in ("otomatik", "gemini", "groq", "ollama", "grok", "openai", "anthropic", "yok"):
         mevcut_secim = "otomatik"
-    ornek_basliklar = [o["baslik"] for o in dr.DAVA_ORNEKLERI]
+    durum_metni = (
+        llm_durumu()
+        if ayarlar_goster
+        else ("**Sistem Durumu:** Yapay zekâ destekli karar analiz motoru ve kaynak doğrulama aktif."
+              if llm_saglayici.hazir_saglayicilar()
+              else "**Sistem Durumu:** Çevrimdışı kural ve kaynak doğrulama modu aktif.")
+    )
 
     with gr.Blocks(title="EmsalAI — Hukuki Karar Destek & Mini Asistan") as app:
         gr.HTML(_hero_html())
         with gr.Column(elem_classes=["emsal-status-bar"]):
             gr.Markdown(ozet)
-            llm_bilgi = gr.Markdown(llm_durumu())
+            llm_bilgi = gr.Markdown(durum_metni)
 
         with gr.Tabs() as sekmeler:
             # ---------------------- SEKME 1: Olay Analizi ----------------------
@@ -379,112 +386,79 @@ def arayuz_kur(oturum, ozet, asistan=None, paylas=False):
                 for b, hazir_s in zip(hizli_btnler, dr.ASISTAN_ORNEK_SORULAR):
                     b.click(lambda g, q=hazir_s: _sor_cevapla(q, g), [sohbet], [sohbet, asistan_soru])
 
-            # ---------------------- SEKME 3: Dava Örnekleri & Rehber ----------------------
-            with gr.Tab("📚 Dava Örnekleri & Rehber", id="rehber"):
-                with gr.Column(elem_classes=["emsal-panel"]):
-                    gr.Markdown(
-                        "Hangi durumda hangi dava yoluna veya kanun maddelerine bakıldığını **gerçekçi senaryo örnekleriyle** inceleyin. "
-                        "Seçtiğiniz örneği tek tıkla **Olay Analizi** sekmesine aktarabilirsiniz."
-                    )
-                    with gr.Row():
-                        rehber_sec = gr.Dropdown(
-                            choices=ornek_basliklar,
-                            value=ornek_basliklar[0],
-                            label="İncelemek istediğiniz dava örneğini seçin",
-                            scale=4,
-                        )
-                        aktar_btn = gr.Button("🚀 Bu Örneği Olay Analizine Aktar", variant="primary", scale=2)
-                    rehber_detay = gr.Markdown(dr.ornek_detay_md(ornek_basliklar[0]))
-                    gr.Dataframe(
-                        value=dr.rehber_tablosu(),
-                        headers=["No", "Dava / Uyuşmazlık Türü", "Alan", "Temel Kanun Maddeleri", "Kısa Açıklama"],
-                        label="Tüm Örnek Senaryolar",
-                        wrap=True,
-                        interactive=False,
-                    )
-
-                def _ornek_degisti(baslik):
-                    return dr.ornek_detay_md(baslik)
-
-                def _analize_aktar(baslik):
-                    metin = next((o["ornek_metin"] for o in dr.DAVA_ORNEKLERI if o["baslik"] == baslik), ORNEKLER[0])
-                    return metin, gr.Tabs(selected="analiz")
-
-                rehber_sec.change(_ornek_degisti, [rehber_sec], [rehber_detay])
-                aktar_btn.click(_analize_aktar, [rehber_sec], [olay, sekmeler])
-
-            # ---------------------- SEKME 4: API Anahtarı & Ayarlar ----------------------
-            with gr.Tab("⚙️ API Anahtarı & Ayarlar", id="ayarlar"):
-                with gr.Column(elem_classes=["emsal-panel"]):
-                    if ayarlar_kilitli:
-                        gr.Markdown(
-                            "### 🔒 Geçici Paylaşım Modu\n"
-                            "Uygulama şu an herkese açık geçici link (`share=True`) ile paylaşıldığı için "
-                            "API anahtarı ve `.env` ayarları güvenlik amacıyla kilitlenmiştir. Mevcut aktif dil modeli çalışmaya devam eder."
-                        )
-                    else:
-                        gr.Markdown(
-                            "### Ücretsiz ve Ücretli LLM Sağlayıcıları\n"
-                            "- **Groq (Ücretsiz Katman — Önerilen):** `https://console.groq.com/keys` adresinden `gsk_...` anahtarı alın (varsayılan model: `openai/gpt-oss-20b`).\n"
-                            "- **Google Gemini (Ücretsiz Katman):** `https://aistudio.google.com/api-keys` adresinden anahtar alın (yeni anahtarlar `AQ...` veya `AIza...` olabilir; "
-                            "`403` alırsanız Google Cloud'da **Generative Language API**'yi etkinleştirin).\n"
-                            "- **Ollama (%100 Ücretsiz, Yerel):** İnternet ve API anahtarı olmadan bilgisayarınızda çalışır (`OLLAMA_MODEL=qwen2.5:3b`).\n"
-                            "- Ayarları girdikten sonra **Bağlantıyı Test Et** düğmesiyle anahtarınızın çalışıp çalışmadığını doğrulayın."
-                        )
-                        with gr.Row():
-                            saglayici = gr.Dropdown(
-                                choices=["otomatik", "gemini", "groq", "ollama", "grok", "openai", "anthropic", "yok"],
-                                value=mevcut_secim,
-                                label="LLM Sağlayıcı ('otomatik' sırayla hazır olanı dener)",
+            # ---------------------- SEKME 3 (isteğe bağlı): API Anahtarı & Ayarlar ----------------------
+            if ayarlar_goster:
+                with gr.Tab("⚙️ API Anahtarı & Ayarlar", id="ayarlar"):
+                    with gr.Column(elem_classes=["emsal-panel"]):
+                        if ayarlar_kilitli:
+                            gr.Markdown(
+                                "### 🔒 Geçici Paylaşım Modu\n"
+                                "Uygulama şu an herkese açık geçici link (`share=True`) ile paylaşıldığı için "
+                                "API anahtarı ve `.env` ayarları güvenlik amacıyla kilitlenmiştir. Mevcut aktif dil modeli çalışmaya devam eder."
                             )
-                            env_kaydet = gr.Checkbox(label=".env dosyasına kaydet (kalıcı)", value=True)
-                        with gr.Row():
-                            groq_key = gr.Textbox(label="Groq API Key (gsk_... — ücretsiz katmanı var)", type="password", placeholder="gsk_...")
-                            groq_model = gr.Textbox(label="Groq Model", value=os.environ.get("GROQ_MODEL", ""), placeholder=v["groq"])
-                        with gr.Row():
-                            gemini_key = gr.Textbox(label="Gemini API Key (AQ... / AIza... — ücretsiz katmanı var)", type="password", placeholder="AQ... / AIza...")
-                            gemini_model = gr.Textbox(label="Gemini Model", value=os.environ.get("GEMINI_MODEL", ""), placeholder=v["gemini"])
-                        with gr.Row():
-                            ollama_model = gr.Textbox(label="Ollama Yerel Model (%100 ücretsiz, anahtar gerekmez)", value=os.environ.get("OLLAMA_MODEL", ""), placeholder=v["ollama"])
-                            ollama_host = gr.Textbox(label="Ollama Adresi (OLLAMA_HOST)", value=os.environ.get("OLLAMA_HOST", ""), placeholder="http://127.0.0.1:11434")
-                        with gr.Row():
-                            grok_key = gr.Textbox(label="Grok / xAI API Key (XAI_API_KEY)", type="password", placeholder="xai-...")
-                            grok_model = gr.Textbox(label="Grok Model", value=os.environ.get("GROK_MODEL", ""), placeholder=v["grok"])
-                        with gr.Row():
-                            openai_key = gr.Textbox(label="OpenAI API Key (OPENAI_API_KEY)", type="password", placeholder="sk-...")
-                            openai_model = gr.Textbox(label="OpenAI Model", value=os.environ.get("OPENAI_MODEL", ""), placeholder=v["openai"])
-                        with gr.Row():
-                            anthropic_key = gr.Textbox(label="Anthropic API Key (ANTHROPIC_API_KEY)", type="password", placeholder="sk-ant-...")
-                            anthropic_model = gr.Textbox(label="Anthropic Model", value=os.environ.get("ANTHROPIC_MODEL", ""), placeholder=v["anthropic"])
-                        with gr.Row():
-                            ayar_btn = gr.Button("💾 API Ayarlarını Kaydet ve Uygula", variant="primary")
-                            test_btn = gr.Button("🩺 Bağlantıyı Test Et (Canlı Kontrol)")
-                        ayar_sonuc = gr.Markdown()
-
-                        def _uygula(sec, gk, gm, gqk, gqm, om_, oh, xk, xm, ok_, om, ak_, am_, kay):
-                            yeni_durum = llm_saglayici.ayar_uygula(
-                                saglayici=sec,
-                                gemini_key=gk, gemini_model=gm,
-                                groq_key=gqk, groq_model=gqm,
-                                ollama_model=om_, ollama_host=oh,
-                                grok_key=xk, grok_model=xm,
-                                openai_key=ok_, openai_model=om,
-                                anthropic_key=ak_, anthropic_model=am_,
-                                kaydet=bool(kay),
+                        else:
+                            gr.Markdown(
+                                "### Ücretsiz ve Ücretli LLM Sağlayıcıları\n"
+                                "- **Groq (Ücretsiz Katman — Önerilen):** `https://console.groq.com/keys` adresinden `gsk_...` anahtarı alın (varsayılan model: `openai/gpt-oss-20b`).\n"
+                                "- **Google Gemini (Ücretsiz Katman):** `https://aistudio.google.com/api-keys` adresinden anahtar alın (yeni anahtarlar `AQ...` veya `AIza...` olabilir; "
+                                "`403` alırsanız Google Cloud'da **Generative Language API**'yi etkinleştirin).\n"
+                                "- **Ollama (%100 Ücretsiz, Yerel):** İnternet ve API anahtarı olmadan bilgisayarınızda çalışır (`OLLAMA_MODEL=qwen2.5:3b`).\n"
+                                "- Ayarları girdikten sonra **Bağlantıyı Test Et** düğmesiyle anahtarınızın çalışıp çalışmadığını doğrulayın."
                             )
-                            not_txt = "Ayarlar uygulandı" + (" ve `.env` dosyasına kaydedildi." if kay else " (yalnızca bu oturum için).")
-                            return yeni_durum, not_txt
+                            with gr.Row():
+                                saglayici = gr.Dropdown(
+                                    choices=["otomatik", "gemini", "groq", "ollama", "grok", "openai", "anthropic", "yok"],
+                                    value=mevcut_secim,
+                                    label="LLM Sağlayıcı ('otomatik' sırayla hazır olanı dener)",
+                                )
+                                env_kaydet = gr.Checkbox(label=".env dosyasına kaydet (kalıcı)", value=True)
+                            with gr.Row():
+                                groq_key = gr.Textbox(label="Groq API Key (gsk_... — ücretsiz katmanı var)", type="password", placeholder="gsk_...")
+                                groq_model = gr.Textbox(label="Groq Model", value=os.environ.get("GROQ_MODEL", ""), placeholder=v["groq"])
+                            with gr.Row():
+                                gemini_key = gr.Textbox(label="Gemini API Key (AQ... / AIza... — ücretsiz katmanı var)", type="password", placeholder="AQ... / AIza...")
+                                gemini_model = gr.Textbox(label="Gemini Model", value=os.environ.get("GEMINI_MODEL", ""), placeholder=v["gemini"])
+                            with gr.Row():
+                                ollama_model = gr.Textbox(label="Ollama Yerel Model (%100 ücretsiz, anahtar gerekmez)", value=os.environ.get("OLLAMA_MODEL", ""), placeholder=v["ollama"])
+                                ollama_host = gr.Textbox(label="Ollama Adresi (OLLAMA_HOST)", value=os.environ.get("OLLAMA_HOST", ""), placeholder="http://127.0.0.1:11434")
+                            with gr.Row():
+                                grok_key = gr.Textbox(label="Grok / xAI API Key (XAI_API_KEY)", type="password", placeholder="xai-...")
+                                grok_model = gr.Textbox(label="Grok Model", value=os.environ.get("GROK_MODEL", ""), placeholder=v["grok"])
+                            with gr.Row():
+                                openai_key = gr.Textbox(label="OpenAI API Key (OPENAI_API_KEY)", type="password", placeholder="sk-...")
+                                openai_model = gr.Textbox(label="OpenAI Model", value=os.environ.get("OPENAI_MODEL", ""), placeholder=v["openai"])
+                            with gr.Row():
+                                anthropic_key = gr.Textbox(label="Anthropic API Key (ANTHROPIC_API_KEY)", type="password", placeholder="sk-ant-...")
+                                anthropic_model = gr.Textbox(label="Anthropic Model", value=os.environ.get("ANTHROPIC_MODEL", ""), placeholder=v["anthropic"])
+                            with gr.Row():
+                                ayar_btn = gr.Button("💾 API Ayarlarını Kaydet ve Uygula", variant="primary")
+                                test_btn = gr.Button("🩺 Bağlantıyı Test Et (Canlı Kontrol)")
+                            ayar_sonuc = gr.Markdown()
 
-                        def _test_et():
-                            return llm_saglayici.baglanti_testi()
+                            def _uygula(sec, gk, gm, gqk, gqm, om_, oh, xk, xm, ok_, om, ak_, am_, kay):
+                                yeni_durum = llm_saglayici.ayar_uygula(
+                                    saglayici=sec,
+                                    gemini_key=gk, gemini_model=gm,
+                                    groq_key=gqk, groq_model=gqm,
+                                    ollama_model=om_, ollama_host=oh,
+                                    grok_key=xk, grok_model=xm,
+                                    openai_key=ok_, openai_model=om,
+                                    anthropic_key=ak_, anthropic_model=am_,
+                                    kaydet=bool(kay),
+                                )
+                                not_txt = "Ayarlar uygulandı" + (" ve `.env` dosyasına kaydedildi." if kay else " (yalnızca bu oturum için).")
+                                return yeni_durum, not_txt
 
-                        ayar_btn.click(
-                            _uygula,
-                            [saglayici, gemini_key, gemini_model, groq_key, groq_model, ollama_model, ollama_host,
-                             grok_key, grok_model, openai_key, openai_model, anthropic_key, anthropic_model, env_kaydet],
-                            [llm_bilgi, ayar_sonuc],
-                        )
-                        test_btn.click(_test_et, None, [ayar_sonuc])
+                            def _test_et():
+                                return llm_saglayici.baglanti_testi()
+
+                            ayar_btn.click(
+                                _uygula,
+                                [saglayici, gemini_key, gemini_model, groq_key, groq_model, ollama_model, ollama_host,
+                                 grok_key, grok_model, openai_key, openai_model, anthropic_key, anthropic_model, env_kaydet],
+                                [llm_bilgi, ayar_sonuc],
+                            )
+                            test_btn.click(_test_et, None, [ayar_sonuc])
 
         # ---------------------- KÖŞEDE MİNİK YÜZEN AI BOTU ----------------------
         bot_acik = gr.State(False)

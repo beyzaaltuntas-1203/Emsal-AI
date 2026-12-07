@@ -29,28 +29,28 @@ DAVA_ORNEKLERI = [
             "Zorunlu arabuluculuk başvuru durumu (dava şartıdır)",
         ],
         "ornek_metin": (
-            "Üç yıldır bir tekstil atölyesinde sigortalı olarak çalışıyordum. Geçen ay işveren performans düşüklüğü "
-            "iddiasıyla savunmamı almadan, yazılı bildirim ve ihbar süresi tanımadan iş sözleşmemi feshetti. "
-            "Kıdem ve ihbar tazminatımı talep etmek istiyorum."
+            "10.03.2022 tarihinde belirsiz süreli iş sözleşmesiyle bir tekstil atölyesinde çalışmaya başladım. "
+            "15.11.2026 tarihinde işveren hiçbir geçerli sebep göstermeden, savunmamı almadan ve ihbar süresi tanımadan "
+            "sözleşmemi feshetti. 4 yılı aşkın çalışmam nedeniyle kıdem ve ihbar tazminatımı talep etmek istiyorum."
         ),
     },
     {
-        "baslik": "Fazla Mesai ve Ödenmemiş Ücret Alacağı",
+        "baslik": "Fazla Mesai ve Yıllık İzin Alacağı",
         "alan": "İş Hukuku",
-        "dayanak": "4857 s. İş Kanunu m. 32, 41, 46, 47",
+        "dayanak": "4857 s. İş Kanunu m. 32, 41, 46, 53, 59",
         "ozet": (
             "Haftalık 45 saati aşan çalışmalar fazla çalışma (fazla mesai) sayılır ve saatlik ücretin %50 zamlısı olarak ödenir. "
-            "Ulusal bayram, genel tatil ve hafta tatili çalışmalarının ödenmemesi de işçilik alacağı davasına konu olur."
+            "Kullanılmayan yıllık izin ücretleri de sözleşme sona erdiğinde işçilik alacağı olarak talep edilebilir."
         ),
         "kritik_bilgiler": [
-            "Haftalık/günlük fiili çalışma saatleri (giriş-çıkış kayıtları, vardiya çizelgeleri, tanık)",
-            "Ücret bordrolarında fazla mesai tahakkuku ve 'ihtirazi kayıt' olup olmadığı",
+            "Çalışma tarih aralığı ve haftalık/günlük fiili çalışma saatleri",
+            "Ücret bordrolarında fazla mesai tahakkuku ve yıllık izin defteri kayıtları",
             "Zamanaşımı süresi (ücret alacaklarında 5 yıl)",
         ],
         "ornek_metin": (
-            "Beş yıl çalıştığım lojistik firmasında haftada 6 gün günde 11 saat çalıştım ancak fazla mesai ücretlerim "
-            "bordroda gösterilmedi ve ödenmedi. Son ay maaşım da eksik yatırıldı. İşten ayrıldıktan sonra fazla mesai "
-            "ve ödenmemiş ücret alacaklarımı talep etmek istiyorum."
+            "01.02.2021 - 01.10.2026 tarihleri arasında belirsiz süreli sözleşmeyle çalıştığım lojistik firmasında "
+            "haftada 6 gün günde 11 saat çalışmama rağmen fazla mesai ücretlerim ve kullanamadığım yıllık izin "
+            "ücretlerim ödenmedi. İşten çıkarıldıktan sonra bu işçilik alacaklarımı talep etmek istiyorum."
         ),
     },
     {
@@ -68,9 +68,49 @@ DAVA_ORNEKLERI = [
             "İşçinin kıdemi (en az 6 ay) ve sözleşme türü (belirsiz süreli)",
         ],
         "ornek_metin": (
-            "Yaklaşık 80 kişinin çalıştığı bir çağrı merkezinde iki yıldır belirsiz süreli sözleşmeyle çalışıyordum. "
-            "On gün önce yazılı fesih bildirimiyle gerekçe belirtilmeden işten çıkarıldım. İşe iade ve boşta geçen "
-            "süre tazminatı için nasıl bir yol izlemeliyim?"
+            "Yaklaşık 80 kişinin çalıştığı fabrikada 05.05.2024 tarihinden beri belirsiz süreli iş sözleşmesiyle çalışıyordum. "
+            "20.11.2026 tarihinde yazılı fesih bildirimiyle, geçerli bir sebep gösterilmeden ve savunmam alınmadan işten "
+            "çıkarıldım. İşe iade ve boşta geçen süre ücretimin ödenmesini talep etmek istiyorum."
+        ),
+    },
+    {
+        "baslik": "İş Kazası Nedeniyle Maddi ve Manevi Tazminat",
+        "alan": "İş Hukuku",
+        "dayanak": "6098 s. TBK m. 49, 54, 56; 5510 s. Kanun m. 13; 4857 s. İş Kanunu",
+        "ozet": (
+            "İşverenin iş sağlığı ve güvenliği önlemlerini yeterince almaması sonucu işçinin işyerinde yaralanması veya "
+            "meslek hastalığına yakalanması durumunda iş gücü kaybı ve tedavi giderleri için maddi ve manevi tazminat "
+            "talep edilebilir."
+        ),
+        "kritik_bilgiler": [
+            "İş kazasının tarihi, SGK bildirimi ve kusur oranına ilişkin inceleme tutanağı",
+            "Sağlık kurulu raporu ve maluliyet (iş göremezlik) oranı",
+            "Çalışma süresi ve son ücret bilgisi",
+        ],
+        "ornek_metin": (
+            "2023 yılından beri belirsiz süreli sözleşmeyle çalıştığım inşaat şantiyesinde 12.08.2026 tarihinde "
+            "işverenin gerekli iş güvenliği önlemlerini almaması ve koruyucu ekipman sağlamaması nedeniyle iş kazası "
+            "geçirip yaralandım. Oluşan iş gücü kaybım için maddi ve manevi tazminat talep etmek istiyorum."
+        ),
+    },
+    {
+        "baslik": "Trafik Kazası Kaynaklı Maddi ve Manevi Tazminat",
+        "alan": "Borçlar Hukuku",
+        "dayanak": "6098 s. TBK m. 49, 51, 54, 56; 2918 s. KTK",
+        "ozet": (
+            "Karşı sürücünün kusuruyla meydana gelen trafik kazasında araç hasarı, değer kaybı, tedavi giderleri ve "
+            "bedensel zararlar için kusurlu sürücüye, araç sahibine ve zorunlu trafik sigortası şirketine karşı maddi "
+            "ve manevi tazminat talep edilebilir."
+        ),
+        "kritik_bilgiler": [
+            "Kaza tespit tutanağı ve kusur dağılımı",
+            "Ekspertiz / hasar faturaları veya yaralanma varsa sağlık kurulu raporu",
+            "Zorunlu mali sorumluluk sigortası poliçe bilgileri",
+        ],
+        "ornek_metin": (
+            "14.09.2026 tarihinde karayolunda meydana gelen trafik kazasında karşı taraf sürücüsünün tam kusurlu olarak "
+            "aracıma çarpması sonucu aracımda ağır hasar oluştu ve yaralanarak hastanede tedavi gördüm. Kaza tutanağım "
+            "mevcuttur; sürücü ve sigorta şirketinden maddi ve manevi tazminat talep etmek istiyorum."
         ),
     },
     {
@@ -88,48 +128,9 @@ DAVA_ORNEKLERI = [
             "Yeni dönemden en az 30 gün önce ihtarname veya dava açılıp açılmadığı",
         ],
         "ornek_metin": (
-            "Dört yıldır oturduğum konut için kira sözleşmesinin yenilenme döneminde ev sahibi TÜFE oranının çok üzerinde "
-            "bir artış yaparak kirayı iki katına çıkarmak istiyor; kabul etmezsem evden çıkmamı talep etti. "
-            "Kanuni haklarım ve kira bedelinin tespiti açısından durum nedir?"
-        ),
-    },
-    {
-        "baslik": "Konut / İşyeri Tahliye İhtilafı (İhtiyaç veya Temerrüt)",
-        "alan": "Borçlar Hukuku",
-        "dayanak": "6098 s. TBK m. 315, 347, 350, 352",
-        "ozet": (
-            "Kiraya veren belirli süreli konut/işyeri sözleşmesini yalnızca süre bitti diye sonlandıramaz; ancak "
-            "kendisinin/yakınlarının samimi konut ihtiyacı, yazılı tahliye taahhüdü veya kira bedelinin ödenmemesi "
-            "(temerrüt / iki haklı ihtar) gibi kanuni sebeplerle tahliye davası açabilir."
-        ),
-        "kritik_bilgiler": [
-            "Tahliye gerekçesi (ihtiyaç, tahliye taahhütnamesi, ödenmeyen kira vb.)",
-            "İhtarname tarihleri ve verilen 30 günlük ödeme süresi",
-            "Kira uyuşmazlıklarında zorunlu arabuluculuk şartı",
-        ],
-        "ornek_metin": (
-            "Kiracım son üç aydır kira bedelini ödemiyor. Kendisine noterden ihtarname göndererek 30 gün süre verdim "
-            "ancak süre geçmesine rağmen ödeme yapmadı. Ödenmemiş kiraların tahsili ve tahliye davası açabilir miyim?"
-        ),
-    },
-    {
-        "baslik": "Haksız Fiil Kaynaklı Maddi ve Manevi Tazminat",
-        "alan": "Borçlar Hukuku",
-        "dayanak": "6098 s. TBK m. 49, 50, 51, 56, 58",
-        "ozet": (
-            "Kusurlu ve hukuka aykırı bir fiille başkasına zarar veren kişi, bu zararı gidermekle yükümlüdür. "
-            "Bedensel zararlarda tedavi gideri, kazanç kaybı ve manevi tazminat; malvarlığı zararlarında fiili "
-            "zarar talep edilebilir."
-        ),
-        "kritik_bilgiler": [
-            "Olayın tarihi ve kusur durumu (kaza tutanağı, polis/bilirkişi raporu)",
-            "Zararın kapsamı (fatura, sağlık kurulu raporu, hasar tespiti)",
-            "Zarar ve failin öğrenilmesinden itibaren zamanaşımı (2 yıl / her halde 10 yıl)",
-        ],
-        "ornek_metin": (
-            "Geçen yıl komşu dairedeki tadilat sırasında tesisat patlaması nedeniyle evimin tavanı ve eşyaları ağır "
-            "hasar gördü. Hasar tespit tutanağı tutulmasına rağmen karşı taraf zararı karşılamayı reddediyor. "
-            "Maddi tazminat talep edebilir miyim?"
+            "01.10.2022 başlangıç tarihli konut kira sözleşmemin yenilenme döneminde ev sahibi TÜFE on iki aylık "
+            "ortalama oranının çok üzerinde artış yaparak kirayı iki katına çıkarmak istiyor; kabul etmezsem "
+            "tahliye etmemi talep etti. TBK m. 344 kapsamında haklarım nelerdir?"
         ),
     },
     {
@@ -138,38 +139,37 @@ DAVA_ORNEKLERI = [
         "dayanak": "Anayasa m. 36, 141, 148; 6216 s. Kanun",
         "ozet": (
             "Hukuk, ceza veya idare davalarının makul bir süreyi aşacak şekilde yıllarca sürmesi Anayasa m. 36'daki "
-            "adil yargılanma hakkı kapsamında makul sürede yargılanma hakkının ihlali sayılabilir. "
-            "İç hukuk yolları (varsa Tazminat Komisyonu) tüketildikten sonra 30 gün içinde AYM'ye başvurulabilir."
+            "adil yargılanma hakkı kapsamında makul sürede yargılanma hakkının ihlali sayılabilir."
         ),
         "kritik_bilgiler": [
             "Davanın açılış tarihi ve geçirdiği aşamalar (ilk derece, istinaf, temyiz)",
             "Gecikmenin başvurucudan kaynaklanmadığına dair süreç özeti",
-            "Güncel başvuru yolu: Adalet Bakanlığı Tazminat Komisyonu ön koşulu",
+            "Güncel başvuru yolu: Tazminat Komisyonu / iç hukuk yolları durumu",
         ],
         "ornek_metin": (
-            "2016 yılında açtığım alacak davası ilk derece, istinaf ve Yargıtay incelemeleri arasında dokuz yıldır "
-            "sonuçlanmadı. Makul sürede yargılanma hakkımın ihlal edildiği gerekçesiyle Anayasa Mahkemesine bireysel "
-            "başvuru yapabilir miyim?"
+            "10.05.2016 tarihinde açtığım işçilik alacağı davası ilk derece, istinaf ve Yargıtay aşamaları arasında "
+            "dokuz yılı aşkın süredir kesinleşmedi ve benden kaynaklı bir gecikme yoktur. Anayasa'nın 36. maddesi "
+            "kapsamında makul sürede yargılanma hakkımın ihlali nedeniyle AYM bireysel başvurusunda bulunabilir miyim?"
         ),
     },
     {
-        "baslik": "İfade Özgürlüğü veya Özel Hayatın Gizliliği İhlali (AYM)",
+        "baslik": "İfade Özgürlüğü İhlali (AYM Bireysel Başvuru)",
         "alan": "Anayasa / AYM",
-        "dayanak": "Anayasa m. 20, 26, 148",
+        "dayanak": "Anayasa m. 26, 28, 148",
         "ozet": (
-            "Bir kamu gücü işlemi veya mahkeme kararıyla kişinin ifade/basın özgürlüğünün ya da özel hayatı, "
-            "haberleşme gizliliği ve kişisel verilerinin ölçüsüz biçimde sınırlandığı iddiaları, olağan kanun yolları "
-            "tüketildikten sonra AYM bireysel başvurusuna konu edilebilir."
+            "Bir kamu gücü işlemi veya mahkeme kararıyla kişinin ifade/basın özgürlüğünün ölçüsüz biçimde "
+            "sınırlandığı iddiaları, olağan kanun yolları tüketildikten sonra 30 gün içinde AYM bireysel başvurusuna "
+            "konu edilebilir."
         ),
         "kritik_bilgiler": [
-            "İhlale yol açtığı iddia edilen kesinleşmiş mahkeme kararı ve tebliğ tarihi (30 günlük süre)",
+            "Kesinleşmiş mahkeme kararının tebliğ tarihi (30 günlük süre)",
             "Müdahalenin kanuni dayanağı ve ölçülülük tartışması",
-            "Olağan kanun yollarının (istinaf/temyiz/itiraz) tüketilmiş olması",
+            "İstinaf / temyiz yollarının tüketilmiş olması",
         ],
         "ornek_metin": (
-            "Sosyal medyada yaptığım bir eleştiri paylaşımı nedeniyle hakkımda verilen tazminat kararı istinaf ve temyiz "
-            "aşamalarından geçerek geçen hafta kesinleşti. İfade özgürlüğümün ihlal edildiği iddiasıyla AYM'ye bireysel "
-            "başvuru yapabilir miyim?"
+            "Kamuya açık bir eleştiri yazım nedeniyle hakkımda verilen manevi tazminat kararı istinaf ve temyiz "
+            "incelemesinden geçerek 25.11.2026 tarihinde tarafıma tebliğ edilerek kesinleşti. İç hukuk yolları "
+            "tükendiğinden ifade özgürlüğümün ihlali iddiasıyla AYM'ye bireysel başvuru yapabilir miyim?"
         ),
     },
 ]
