@@ -273,7 +273,7 @@ def _hero_html():
     """
 
 
-def arayuz_kur(oturum, ozet, asistan=None, paylas=False):
+def arayuz_kur(oturum, ozet="", asistan=None, paylas=False):
     import gradio as gr
     if asistan is None:
         akis = oturum.akis
@@ -284,13 +284,6 @@ def arayuz_kur(oturum, ozet, asistan=None, paylas=False):
     mevcut_secim = (os.environ.get("LLM_SAGLAYICI") or "otomatik").strip().lower()
     if mevcut_secim not in ("otomatik", "gemini", "groq", "ollama", "grok", "openai", "anthropic", "yok"):
         mevcut_secim = "otomatik"
-    durum_metni = (
-        llm_durumu()
-        if ayarlar_goster
-        else ("**Sistem Durumu:** Yapay zekâ destekli karar analiz motoru ve kaynak doğrulama aktif."
-              if llm_saglayici.hazir_saglayicilar()
-              else "**Sistem Durumu:** Çevrimdışı kural ve kaynak doğrulama modu aktif.")
-    )
 
     blocks_params = inspect.signature(gr.Blocks.__init__).parameters
     launch_params = inspect.signature(gr.Blocks.launch).parameters
@@ -302,9 +295,6 @@ def arayuz_kur(oturum, ozet, asistan=None, paylas=False):
 
     with gr.Blocks(**blocks_kw) as app:
         gr.HTML(_hero_html())
-        with gr.Column(elem_classes=["emsal-status-bar"]):
-            gr.Markdown(ozet)
-            llm_bilgi = gr.Markdown(durum_metni)
 
         with gr.Tabs() as sekmeler:
             # ---------------------- SEKME 1: Olay Analizi ----------------------
@@ -403,6 +393,7 @@ def arayuz_kur(oturum, ozet, asistan=None, paylas=False):
             if ayarlar_goster:
                 with gr.Tab("⚙️ API Anahtarı & Ayarlar", id="ayarlar"):
                     with gr.Column(elem_classes=["emsal-panel"]):
+                        llm_bilgi = gr.Markdown(llm_durumu())
                         gr.Markdown(
                             "### Ücretsiz ve Ücretli LLM Sağlayıcıları\n"
                             "- **Groq (Ücretsiz Katman — Önerilen):** `https://console.groq.com/keys` adresinden `gsk_...` anahtarı alın (varsayılan model: `openai/gpt-oss-20b`).\n"
