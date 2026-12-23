@@ -10,6 +10,7 @@ import numpy as np
 import lexagent_agents as ag
 import lexagent_aym as am
 import lexagent_core as lx
+import lexagent_mevzuat as mz
 import llm_saglayici
 
 DAVA_ORNEKLERI = [
@@ -224,6 +225,25 @@ def _s(x, n=500):
     return re.sub(r"\s+", " ", str(x if x is not None else "")).strip()[:n]
 
 
+_KISA_KODLAR = sorted((k for k in mz.KISALTMA if k not in ("AY", "ESKİ_İK")), key=len, reverse=True)
+_SATIR_ATIF_RE = re.compile(
+    r"(?<![A-ZÇĞİÖŞÜ0-9_])(" + "|".join(map(re.escape, _KISA_KODLAR)) + r")"
+    r"(?:['’][A-ZÇĞİÖŞÜ]{1,4})?\s+(?:(EK|GEÇİCİ)\s+)?(?:M\.|MD\.|MADDE\.?)?\s*(\d{1,4}(?:/[A-ZÇĞİÖŞÜ])?)(?!\d)"
+)
+_KANUN_ATIF_RE = re.compile(
+    r"(?<!\d)(\d{3,4})\s+(?:SAYILI\s+[^.;?!]{0,60}?(?:KANUN|YASA)[A-ZÇĞİÖŞÜ'’]*\s+)?"
+    r"(?:(EK|GEÇİCİ)\s+)?(?:(?:M\.|MD\.|MADDE\.?)\s*(\d{1,4}(?:/[A-ZÇĞİÖŞÜ])?)|(\d{1,4}(?:/[A-ZÇĞİÖŞÜ])?)\s*(?:\.|['’]?[A-ZÇĞİÖŞÜ]{0,4})?\s*MADDE)"
+)
+_SORU_DOLGU = {
+    "NEDİR", "NE", "DİYOR", "DEMEK", "DEMEKTİR", "HAKKINDA", "KONUSUNDA", "İLGİLİ",
+    "MADDE", "MADDESİ", "MADDELERİ", "MADDELER", "KANUN", "KANUNU", "KANUNUN",
+    "HÜKÜM", "HÜKMÜ", "METİN", "METNİ", "AÇIKLA", "AÇIKLAR", "MISIN", "MİSİN",
+    "MUSUN", "MÜSÜN", "NELERDİR", "HANGİLERİDİR", "NASIL", "VE", "İLE", "VEYA",
+    "YA", "DA", "DE", "Mİ", "MI", "MU", "MÜ", "BU", "ŞU", "BİR", "İÇİN", "GÖRE",
+    "S", "M", "MD",
+}
+
+
 class MiniAsistan:
     """Doğrulanmış mevzuat ve emsal/AYM indeksine dayalı hızlı soru-cevap asistanı."""
 
@@ -234,24 +254,81 @@ class MiniAsistan:
         self.aym_bm25 = aym_bm25
         self.metin_fn = metin_fn or llm_saglayici.uret
 
+    def _dogrudan_maddeleri_getir(self, soru):
+        """Soru içinde geçen kanun+madde atıflarını (ör. 'TBK 344 nedir?') doğrudan tablodan getirir."""
+        if self.mev is None:
+            return [], [], []
+        hedefler = []
+        dm = ag._dogrudan_madde(soru)
+        if dm:
+            hedefler.append(dm)
+
+        ust = lx.tr_upper(soru)
+        araliklar = []
+        for m in _SATIR_ATIF_RE.finditer(ust):
+            tur = {"EK": "ek", "GEÇİCİ": "gecici"}.get(m.group(2) or "", "madde")
+            hedefler.append((m.group(1), tur, m.group(3)))
+            araliklar.append(m.span())
+        for m in _KANUN_ATIF_RE.finditer(ust):
+            tur = {"EK": "ek", "GEÇİCİ": "gecici"}.get(m.group(2) or "", "madde")
+            madde = m.group(3) or m.group(4)
+            if madde:
+                hedefler.append((m.group(1), tur, madde))
+                araliklar.append(m.span())
+        for _, no, madde in mz.metinden_atiflar(soru):
+            hedefler.append((str(no), "madde", str(madde)))
+
+        mev_sonuc, gorulen, bulunan_kanunlar = [], set(), set()
+        for kanun, tur, madde in hedefler:
+            g = self.mev.getir(kanun, madde, tur)
+            if not g["bulundu"] or g.get("islenmis"):
+                continue
+            anahtar = (int(g["kanun_no"]), g["tur"], g["madde_no"])
+            if anahtar in gorulen:
+                continue
+            gorulen.add(anahtar)
+            bulunan_kanunlar.add(int(g["kanun_no"]))
+            mev_sonuc.append({
+                "kisa": g["kisa"],
+                "baslik": g.get("baslik", ""),
+                "metin": _s(g["metin"], 600),
+                "_anahtar": anahtar,
+            })
+
+        # Atıf dışında kalan anlamlı arama sözcükleri (yalnızca "TBK 344 nedir?" ise boş kalır)
+        temiz = ust
+        for bas, son in sorted(araliklar, reverse=True):
+            temiz = temiz[:bas] + " " + temiz[son:]
+        kalan = [w for w in re.findall(r"[A-ZÇĞİÖŞÜ0-9]+", temiz) if w not in _SORU_DOLGU and not w.isdigit()]
+        return mev_sonuc, bulunan_kanunlar, kalan
+
     def _kaynak_topla(self, soru):
         mev_sonuc = []
         if self.mev is not None:
-            r = ag.mevzuat_ajani(self.mev, soru, k=4)
+            dogrudan, bulunan_kanunlar, kalan = self._dogrudan_maddeleri_getir(soru)
             gorulen = set()
-            for i in r.get("idx", []):
-                row = self.mev.df.iloc[i]
-                anahtar = (int(row["kanun_no"]), row["tur"], row["madde_no"])
-                if anahtar in gorulen:
-                    continue
-                gorulen.add(anahtar)
-                g = self.mev.getir(anahtar[0], anahtar[2], anahtar[1])
-                if g["bulundu"] and not g.get("islenmis"):
-                    mev_sonuc.append({
-                        "kisa": g["kisa"],
-                        "baslik": g.get("baslik", ""),
-                        "metin": _s(g["metin"], 600),
-                    })
+            for m in dogrudan:
+                gorulen.add(m.pop("_anahtar"))
+                mev_sonuc.append(m)
+
+            # Doğrudan madde bulunduysa ve soruda başka konu kelimesi yoksa alakasız BM25 sonuçları ekleme
+            if not mev_sonuc or kalan:
+                arama_sorgu = " ".join(kalan) if (mev_sonuc and kalan) else soru
+                kanun_filtre = sorted(bulunan_kanunlar) if (mev_sonuc and len(bulunan_kanunlar) == 1) else None
+                r = ag.mevzuat_ajani(self.mev, arama_sorgu, k=4, kanunlar=kanun_filtre)
+                for i in r.get("idx", []):
+                    row = self.mev.df.iloc[i]
+                    anahtar = (int(row["kanun_no"]), row["tur"], row["madde_no"])
+                    if anahtar in gorulen:
+                        continue
+                    gorulen.add(anahtar)
+                    g = self.mev.getir(anahtar[0], anahtar[2], anahtar[1])
+                    if g["bulundu"] and not g.get("islenmis"):
+                        mev_sonuc.append({
+                            "kisa": g["kisa"],
+                            "baslik": g.get("baslik", ""),
+                            "metin": _s(g["metin"], 600),
+                        })
 
         yar_sonuc = []
         if self.ars is not None:
@@ -372,6 +449,15 @@ def selftest(verbose=True):
     asistan_llm = MiniAsistan(ars, mev, aym_df, aym_bm25, metin_fn=lambda i, s="": ("En az 1 yıl çalışılmış olması gerekir.", "sahte"))
     r2 = asistan_llm.yanitla("Kıdem tazminatı şartı nedir?")
     t("mini asistan LLM modunda kaynaklı yanıt verir", r2["mod"] == "llm:sahte" and "1 yıl" in r2["yanit"] and "Kullanılan doğrulanmış kaynaklar" in r2["yanit"])
+
+    r3 = asistan_kural.yanitla("TBK 438 nedir?")
+    t("doğrudan madde sorusu doğru maddeyi getirir", "TBK m. 438" in r3["yanit"] and "4857" not in r3["kaynaklar"] and "Anayasa" not in r3["kaynaklar"])
+
+    r4 = asistan_kural.yanitla("tbk m. 438 ne diyor?")
+    t("küçük harfli doğrudan madde sorusu da çalışır", "TBK m. 438" in r4["yanit"] and "Deneme hizmet sözleşmesi" in r4["yanit"])
+
+    r5 = asistan_kural.yanitla("TBK 438 deneme sözleşmesi hakkında ne diyor?")
+    t("madde + ek konu sorusunda ilgili madde ilk sırada gelir", r5["kaynaklar"].splitlines()[1].startswith("- Mevzuat: **TBK m. 438**"))
 
     if verbose:
         print("dava_rehberi: selftest GEÇTİ")

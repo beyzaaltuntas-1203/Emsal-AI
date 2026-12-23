@@ -71,6 +71,16 @@ class Akis:
         for a in plan["alt_sorular"]:
             for q in (a["mevzuat_sorgulari"] or [a["soru"]]):
                 r = ag.mevzuat_ajani(self.mev, q, k=4, kanunlar=a["kanun_filtre"] or None)
+                if not r["idx"]:
+                    dm = ag._dogrudan_madde(q)
+                    if dm:
+                        g = self.mev.getir(dm[0], dm[2], dm[1])
+                        if g["bulundu"] and not g.get("islenmis"):
+                            anahtar = (int(g["kanun_no"]), g["tur"], g["madde_no"])
+                            if anahtar not in gorulen:
+                                gorulen.add(anahtar)
+                                adaylar.append({"kisa": g["kisa"], "kanun_no": anahtar[0], "madde_no": g["madde_no"], "tur": g["tur"], "baslik": g["baslik"],
+                                                "metin": g["metin"], "url": g.get("url", ""), "not": "", "ilgili": None})
                 for i in r["idx"]:
                     row = self.mev.df.iloc[i]
                     anahtar = (int(row["kanun_no"]), row["tur"], row["madde_no"])
