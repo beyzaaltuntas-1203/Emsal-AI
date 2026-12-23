@@ -8,8 +8,7 @@ Sonunda `KURULUM TAMAM` yazmalı.
 
 ## 2. Veriyi indir (bir kez, ~6 GB, 15–40 dk)
     bash calistir.sh indir
-Kesilirse aynı komutu yeniden çalıştır; inen dosyalar atlanır. Sondaki `=== RAPOR ===` bölümünü gönder.
-Çıktı ayrıca `indir_kayit.txt` dosyasına yazılır.
+Kesilirse aynı komutu yeniden çalıştır; inen dosyalar atlanır. Çıktı `indir_kayit.txt` dosyasına yazılır.
 
 ## 3. Demo
     bash calistir.sh demo
@@ -21,10 +20,11 @@ AYM bireysel başvuru sekmesi `veri/hf_veri/data/aym_bb` varsa açılır; kararl
 ## Anlamsal mevzuat araması (v4)
 `veri/mevzuat_emb_<anahtar>.npy` dosyası varsa mevzuat araması anlam benzerliğiyle yapılır; yoksa anahtar sözcükle (BM25).
 Dosya adındaki anahtar, madde tablosuyla birebir eşleşmezse dosya KULLANILMAZ ve demo açılışta bunu yazar. O durumda dosyayı yeniden üret
-(işlemcide ≈10–20 dk, bilgisayar o sırada yavaşlar):
+(işlemcide ≈10–20 dk):
 
-    .venv/bin/python backend/gommeler_uret_v1.py veri mevzuat İlk açılışta indeks ve gömmeler hazırlanır (işlemcide 20 bin karar için
-yaklaşık 20–45 dk; bilgisayar o sırada yavaşlar). Sonraki açılışlar birkaç saniyedir.
+    .venv/bin/python backend/gommeler_uret_v1.py veri mevzuat
+
+İlk açılışta indeks ve gömmeler hazırlanır (işlemcide 20 bin karar için yaklaşık 20–45 dk). Sonraki açılışlar birkaç saniyedir.
 
 ## Ayarlar (komutun önüne yazılır)
 - `LEXAGENT_N=10000 bash calistir.sh demo` → daha küçük indeks (daha hızlı ilk açılış)
@@ -32,4 +32,4 @@ yaklaşık 20–45 dk; bilgisayar o sırada yavaşlar). Sonraki açılışlar bi
 - `ANTHROPIC_API_KEY=... bash calistir.sh demo` → taslaklarda isteğe bağlı LLM dil iyileştirmesi
 
 ## Bellek notu
-Bu bilgisayarda ~6,6 GB RAM var. İndeks hazırlanırken tarayıcı sekmelerini ve büyük uygulamaları kapat.
+İlk açılışta indeks hazırlanırken ek RAM gerekir; işlem sırasında büyük uygulamaları kapatmanız önerilir.
