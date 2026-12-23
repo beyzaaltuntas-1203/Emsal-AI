@@ -7,6 +7,7 @@ import re
 
 import numpy as np
 
+import kapsam
 import lexagent_agents as ag
 import lexagent_aym as am
 import lexagent_core as lx
@@ -242,6 +243,14 @@ _SORU_DOLGU = {
     "YA", "DA", "DE", "Mİ", "MI", "MU", "MÜ", "BU", "ŞU", "BİR", "İÇİN", "GÖRE",
     "S", "M", "MD",
 }
+_KAVRAM_GENISLETME = (
+    (re.compile(r"\bihbar\b"), "süreli fesih bildirim süresi iki hafta dört hafta altı hafta sekiz hafta"),
+    (re.compile(r"\bkıdem\b"), "1475 kıdem tazminatı bir yıl"),
+    (re.compile(r"fazla\s+mesai"), "fazla çalışma haftalık kırkbeş saat"),
+    (re.compile(r"yıllık\s+izin"), "yıllık ücretli izin"),
+    (re.compile(r"işe\s+iade"), "feshin geçersizliği geçerli sebep otuz işçi altı ay"),
+    (re.compile(r"bireysel\s+başvuru"), "6216 bireysel başvuru usulü otuz gün"),
+)
 
 
 class MiniAsistan:
@@ -253,6 +262,10 @@ class MiniAsistan:
         self.aym_df = aym_df.reset_index(drop=True) if aym_df is not None else None
         self.aym_bm25 = aym_bm25
         self.metin_fn = metin_fn or llm_saglayici.uret
+        self._kapsam_idx = None
+        if ars is not None and "court" in ars.df.columns:
+            etiket = kapsam.yargitay_etiketle(ars.df)
+            self._kapsam_idx = {i for i, e in enumerate(etiket) if e}
 
     def _dogrudan_maddeleri_getir(self, soru):
         """Soru içinde geçen kanun+madde atıflarını (ör. 'TBK 344 nedir?') doğrudan tablodan getirir."""
@@ -302,8 +315,15 @@ class MiniAsistan:
         kalan = [w for w in re.findall(r"[A-ZÇĞİÖŞÜ0-9]+", temiz) if w not in _SORU_DOLGU and not w.isdigit()]
         return mev_sonuc, bulunan_kanunlar, kalan
 
+    @staticmethod
+    def _sorgu_genislet(sorgu):
+        kucuk = kapsam.tr_kucuk(sorgu)
+        ek = [e for r, e in _KAVRAM_GENISLETME if r.search(kucuk)]
+        return f"{sorgu} {' '.join(ek)}" if ek else sorgu
+
     def _kaynak_topla(self, soru):
         mev_sonuc = []
+        dogrudan, bulunan_kanunlar, kalan = [], set(), []
         if self.mev is not None:
             dogrudan, bulunan_kanunlar, kalan = self._dogrudan_maddeleri_getir(soru)
             gorulen = set()
@@ -313,9 +333,16 @@ class MiniAsistan:
 
             # Doğrudan madde bulunduysa ve soruda başka konu kelimesi yoksa alakasız BM25 sonuçları ekleme
             if not mev_sonuc or kalan:
-                arama_sorgu = " ".join(kalan) if (mev_sonuc and kalan) else soru
+                ham_sorgu = " ".join(kalan) if (mev_sonuc and kalan) else soru
+                arama_sorgu = self._sorgu_genislet(ham_sorgu)
                 kanun_filtre = sorted(bulunan_kanunlar) if (mev_sonuc and len(bulunan_kanunlar) == 1) else None
+                if not kanun_filtre:
+                    alanlar = kapsam.metin_alanlari(soru)
+                    if alanlar:
+                        kanun_filtre = kapsam.kanunlar(alanlar)
                 r = ag.mevzuat_ajani(self.mev, arama_sorgu, k=4, kanunlar=kanun_filtre)
+                if not r.get("idx") and kanun_filtre:
+                    r = ag.mevzuat_ajani(self.mev, arama_sorgu, k=4, kanunlar=None)
                 for i in r.get("idx", []):
                     row = self.mev.df.iloc[i]
                     anahtar = (int(row["kanun_no"]), row["tur"], row["madde_no"])
@@ -330,19 +357,24 @@ class MiniAsistan:
                             "metin": _s(g["metin"], 600),
                         })
 
+        karar_sorgu = (f"{mev_sonuc[0]['kisa']} {mev_sonuc[0]['baslik']}" if (dogrudan and not kalan and mev_sonuc) else soru)
         yar_sonuc = []
         if self.ars is not None:
-            for i, _ in self.ars.arama.ara(soru, k=3, havuz=200):
+            for i, _ in self.ars.arama.ara(karar_sorgu, k=30, havuz=200):
+                if self._kapsam_idx is not None and i not in self._kapsam_idx:
+                    continue
                 row = self.ars.df.iloc[i]
                 yar_sonuc.append({
                     "kunye": ag.kunye(self.ars.df, i),
                     "sonuc": ag.SONUC_ADI.get(row["sonuc"], row["sonuc"]),
                     "alinti": ag.kisisel_veri_maskele(_s(ag.alinti_temizle(row["ret_metni"]), 320)),
                 })
+                if len(yar_sonuc) >= 3:
+                    break
 
         aym_sonuc = []
         if self.aym_df is not None and self.aym_bm25 is not None:
-            skor = self.aym_bm25.skor(lx.tokenize(soru))
+            skor = self.aym_bm25.skor(lx.tokenize(karar_sorgu))
             for idx in np.argsort(-skor)[:2]:
                 idx = int(idx)
                 if skor[idx] <= 0:
@@ -458,6 +490,9 @@ def selftest(verbose=True):
 
     r5 = asistan_kural.yanitla("TBK 438 deneme sözleşmesi hakkında ne diyor?")
     t("madde + ek konu sorusunda ilgili madde ilk sırada gelir", r5["kaynaklar"].splitlines()[1].startswith("- Mevzuat: **TBK m. 438**"))
+
+    r6 = asistan_kural.yanitla("İhbar süresi çalışma yılına göre kaç haftadır?")
+    t("ihbar sorusu İK m. 17'yi bulur ve ceza kararı getirmez", "İK m. 17" in r6["kaynaklar"] and "Ceza" not in r6["kaynaklar"])
 
     if verbose:
         print("dava_rehberi: selftest GEÇTİ")

@@ -63,7 +63,8 @@ SISTEM_ANALIZ = (
     "- anayasa: Anayasa Mahkemesi (AYM) bireysel başvurusu, makul sürede yargılanma, adil yargılanma, ifade/özel hayat ihlali.\n"
     "- aile: Boşanma, nafaka, velayet, mal rejimi.\n"
     "- diger: Ceza, vergi, idare gibi yukarıdaki alanlara girmeyen konular.\n"
-    "Hukuki analizi değiştirecek KRİTİK bir bilgi eksikse en çok 2 kısa soru yaz; kritik değilse soru sorma."
+    "Hukuki analizi değiştirecek KRİTİK bir bilgi eksikse en çok 2 kısa soru yaz; kritik değilse soru sorma. "
+    "Kişisel isim, telefon, e-posta, adres veya iletişim bilgisi sorma; yalnızca hukuki değerlendirmeyi değiştirecek olgusal eksikleri sor."
 )
 
 
@@ -196,6 +197,12 @@ def sorgu_planla(olay, geri_bildirim=None, json_fn=None):
             sorgu = "1475 sayılı İş Kanunu 14. madde kıdem tazminatı"
             if sorgu not in a["mevzuat_sorgulari"] and "kıdem" in kapsam.tr_kucuk(a["soru"] + " " + " ".join(a["mevzuat_sorgulari"])):
                 a["mevzuat_sorgulari"] = a["mevzuat_sorgulari"][:2] + [sorgu]
+        if "ihbar" in tum and 4857 in izinli:
+            if 4857 not in a["kanun_filtre"]:
+                a["kanun_filtre"].append(4857)
+            sorgu_ihbar = "4857 sayılı İş Kanunu 17. madde süreli fesih bildirim"
+            if sorgu_ihbar not in a["mevzuat_sorgulari"] and "ihbar" in kapsam.tr_kucuk(a["soru"] + " " + " ".join(a["mevzuat_sorgulari"])):
+                a["mevzuat_sorgulari"] = a["mevzuat_sorgulari"][:2] + [sorgu_ihbar]
     return {"alt_sorular": alt, "kaynak": kaynak}
 
 
