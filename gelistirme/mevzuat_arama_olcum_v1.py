@@ -1,5 +1,6 @@
 # Mevzuat araması ölçümü: bilinen sorular -> beklenen madde(ler); hit@1/3/10
-import sys, numpy as np, pandas as pd
+import os, sys, numpy as np, pandas as pd
+sys.path.insert(0, os.path.join(sys.argv[1], "backend"))
 sys.path.insert(0, sys.argv[1])
 import lexagent_core as lx, lexagent_mevzuat as mz
 M = pd.read_parquet(sys.argv[2])

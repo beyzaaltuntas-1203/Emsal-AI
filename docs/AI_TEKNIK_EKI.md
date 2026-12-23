@@ -47,19 +47,23 @@ flowchart TD
 
 ```text
 EmsalAI/
-├── emsal_app.py          # 4 sekmeli Gradio arayüzü + köşede yüzen Mini Hukuk Botu
-├── dava_rehberi.py       # 8 hazır dava örneği rehberi ve RAG destekli MiniAsistan
-├── emsal_ajanlari.py     # Ajan 1 (Olay Analiz) ve Ajan 2 (Sorgu Planlayıcı)
-├── emsal_akis.py         # Ajan 3-6 akışı, geri dönüş döngüsü ve halüsinasyon denetimi
-├── llm_saglayici.py      # Groq (çoklu model), Gemini, Ollama, Grok, OpenAI, Anthropic + yedek mod
-├── veri_yukle.py         # Yargıtay, Mevzuat ve AYM veri/indeks yükleyici
-├── kapsam.py             # Aktif hukuk alanları ve kanun/karar filtreleme kuralları
-├── lexagent_core.py      # Sonuç çıkarıcı, BM25, RRF birleştirme ve istatistik
-├── lexagent_mevzuat.py   # Kanun metinlerini maddelere bölme ve atıf doğrulama
-├── lexagent_aym.py       # AYM bireysel başvuru konu/olay ve hak türü çıkarımı
-├── lexagent_agents.py    # KVKK kısmi maskeleme, künye ve madde doğrulama yardımcıları
-├── indir.py / teshis.py  # Veri indirme ve veri/kapsam tanı betiği
-└── docs/                 # VERI.md ve AI_TEKNIK_EKI.md
+├── main.py                       # Ana giriş noktası (arayüz, demo, test, veri indirme)
+├── frontend/
+│   ├── emsal_app.py              # 2 sekmeli Gradio arayüzü (Olay Analizi, Mini Asistan) + yüzen Mini Bot
+│   └── demo.py                   # Klasik çok sekmeli demo arayüzü
+├── backend/
+│   ├── dava_rehberi.py           # 8 hazır dava örneği rehberi ve RAG destekli MiniAsistan
+│   ├── emsal_ajanlari.py         # Ajan 1 (Olay Analiz) ve Ajan 2 (Sorgu Planlayıcı)
+│   ├── emsal_akis.py             # Ajan 3-6 akışı, geri dönüş döngüsü ve halüsinasyon denetimi
+│   ├── llm_saglayici.py          # Groq (çoklu model), Gemini, Ollama, Grok, OpenAI, Anthropic + yedek mod
+│   ├── veri_yukle.py             # Yargıtay, Mevzuat ve AYM veri/indeks yükleyici
+│   ├── kapsam.py                 # Aktif hukuk alanları ve kanun/karar filtreleme kuralları
+│   ├── lexagent_core.py          # Sonuç çıkarıcı, BM25, RRF birleştirme ve istatistik
+│   ├── lexagent_mevzuat.py       # Kanun metinlerini maddelere bölme ve atıf doğrulama
+│   ├── lexagent_aym.py           # AYM bireysel başvuru konu/olay ve hak türü çıkarımı
+│   ├── lexagent_agents.py        # KVKK kısmi maskeleme, künye ve madde doğrulama yardımcıları
+│   └── indir.py / teshis.py      # Veri indirme ve veri/kapsam tanı betiği
+└── docs/                         # VERI.md ve AI_TEKNIK_EKI.md
 ```
 
 ## 5. Testlerimiz ve Ölçümlerimiz

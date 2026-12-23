@@ -5,7 +5,7 @@ Hiçbir dosya yazmaz. Bellek: yalnızca gerekli sütunlar; metin işlendikten so
 import sys, os, time, random
 from collections import defaultdict, Counter
 import numpy as np, pandas as pd
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))   # depo kökündeki modüller
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "backend"))   # backend modülleri
 import lexagent_core as lx, lexagent_aym as am
 
 YOL = sys.argv[1]

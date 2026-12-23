@@ -24,8 +24,11 @@ ORTAK_BAS = '''#!/usr/bin/env python3
 """{baslik}
 Bu dosya Colab defteriyle AYNI mantığı çalıştırır (otomatik üretildi); yalnızca dosya yolları yereldir."""
 import os, sys, time, json, hashlib, importlib, shutil
-KOD_DIR = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, KOD_DIR)
+KOD_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+BACKEND_DIR = os.path.join(KOD_DIR, "backend")
+for _d in (KOD_DIR, BACKEND_DIR):
+    if _d not in sys.path:
+        sys.path.insert(0, _d)
 os.chdir(KOD_DIR)
 DRIVE_DIR = os.environ.get("LEXAGENT_VERI", os.path.join(KOD_DIR, "veri"))   # Colab'daki Drive klasörünün karşılığı
 os.makedirs(DRIVE_DIR, exist_ok=True)
@@ -73,7 +76,9 @@ for x in (ayar, import_hucre, liste, indir, mevzuat_hucre, h[9], rapor):
 govde = "\n\n".join([ORTAK_BAS.format(baslik="EmsalAI - veri seti ve mevzuat indirme (yerel)"),
                      ayar, "for d in (DRIVE_DIR, HEDEF, MEVZUAT_DIR, GECICI):\n    os.makedirs(d, exist_ok=True)",
                      import_hucre, liste, indir, mevzuat_hucre, h[9], rapor])
-open(f"{OUT}/indir.py", "w").write(govde)
+os.makedirs(f"{OUT}/backend", exist_ok=True)
+os.makedirs(f"{OUT}/frontend", exist_ok=True)
+open(f"{OUT}/backend/indir.py", "w").write(govde)
 
 # ------------------------------------------------------------------ demo.py
 h = hucreler(DEMO)
@@ -152,11 +157,11 @@ for x in (ayar, import_hucre, veri, emb, mev_hucre, aym_hucre, anlam_hucre, ui):
     assert "google.colab" not in x and "/content" not in x, x[:200]
 govde = "\n\n".join([ORTAK_BAS.format(baslik="EmsalAI - taslak site (yerel)"), "import pyarrow.parquet as pq, pandas as pd",
                      ayar, anahtar, import_hucre, veri, emb, mev_hucre, aym_hucre, anlam_hucre, ui, calistir])
-open(f"{OUT}/demo.py", "w").write(govde)
+open(f"{OUT}/frontend/demo.py", "w").write(govde)
 
 for f in ("lexagent_core.py", "lexagent_agents.py", "lexagent_mevzuat.py", "lexagent_aym.py", "gommeler_uret_v1.py"):
-    if os.path.abspath(f"{D}/{f}") != os.path.abspath(f"{OUT}/{f}"):      # çıktı depo köküyse kopyalamaya gerek yok
-        shutil.copy(f"{D}/{f}", f"{OUT}/{f}")
+    if os.path.abspath(f"{D}/backend/{f}") != os.path.abspath(f"{OUT}/backend/{f}"):      # çıktı depo köküyse kopyalamaya gerek yok
+        shutil.copy(f"{D}/backend/{f}", f"{OUT}/backend/{f}")
 
 open(f"{OUT}/kurulum.sh", "w").write(r'''#!/usr/bin/env bash
 # EmsalAI yerel kurulum: ayrı bir Python ortamı (.venv) kurar. Sistemi değiştirmez. Yeniden çalıştırılabilir.
@@ -178,7 +183,7 @@ else
   echo "⚠ PyTorch (CPU) kurulamadı (download.pytorch.org erişilemedi). Anlamsal arama kapalı; demo yedek (sözcüksel) aramayla çalışır."
   echo "  İnternet bağlantısı düzelince 'bash kurulum.sh' komutunu yeniden çalıştır."
 fi
-python - <<'EOF'
+PYTHONPATH=backend python - <<'EOF'
 import importlib
 for m in ["gradio", "pandas", "pyarrow", "huggingface_hub", "datasets", "docx", "pypdf"]:
     importlib.import_module(m)
@@ -192,15 +197,16 @@ print("KURULUM TAMAM")
 EOF
 ''')
 open(f"{OUT}/calistir.sh", "w").write(r'''#!/usr/bin/env bash
-# Kullanım:  bash calistir.sh indir   |   bash calistir.sh demo
+# Kullanım:  bash calistir.sh indir   |   bash calistir.sh demo   |   bash calistir.sh app
 set -e
 cd "$(dirname "$0")"
 [ -d .venv ] || { echo "Önce: bash kurulum.sh"; exit 1; }
 . .venv/bin/activate
 case "$1" in
-  indir) python indir.py 2>&1 | tee -a indir_kayit.txt ;;
-  demo)  python demo.py ;;
-  *) echo "Kullanım: bash calistir.sh indir | demo"; exit 1 ;;
+  indir) python backend/indir.py 2>&1 | tee -a indir_kayit.txt ;;
+  demo)  python frontend/demo.py ;;
+  app)   python main.py ;;
+  *) echo "Kullanım: bash calistir.sh indir | demo | app"; exit 1 ;;
 esac
 ''')
 open(f"{OUT}/BENIOKU.md", "w").write('''# EmsalAI — yerel kurulum (v6)
@@ -228,7 +234,7 @@ AYM bireysel başvuru sekmesi `veri/hf_veri/data/aym_bb` varsa açılır; kararl
 Dosya adındaki anahtar, madde tablosuyla birebir eşleşmezse dosya KULLANILMAZ ve demo açılışta bunu yazar. O durumda dosyayı yeniden üret
 (işlemcide ≈10–20 dk, bilgisayar o sırada yavaşlar):
 
-    .venv/bin/python gommeler_uret_v1.py veri mevzuat İlk açılışta indeks ve gömmeler hazırlanır (işlemcide 20 bin karar için
+    .venv/bin/python backend/gommeler_uret_v1.py veri mevzuat İlk açılışta indeks ve gömmeler hazırlanır (işlemcide 20 bin karar için
 yaklaşık 20–45 dk; bilgisayar o sırada yavaşlar). Sonraki açılışlar birkaç saniyedir.
 
 ## Ayarlar (komutun önüne yazılır)

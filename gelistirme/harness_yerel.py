@@ -43,16 +43,16 @@ dsm = types.ModuleType("datasets"); dsm.load_dataset = lambda *a, **k: types.Sim
 sys.modules["datasets"] = dsm
 sys.modules["sentence_transformers"] = None
 
-print("######## indir.py"); G1 = runpy.run_path(f"{PAKET}/indir.py", run_name="__main__")
+print("######## indir.py"); G1 = runpy.run_path(f"{PAKET}/backend/indir.py", run_name="__main__")
 assert G1["RAPOR"]["satir"] == {"yargitay": 500, "aym_bb": 30}, G1["RAPOR"]["satir"]
 assert G1["REV"] == G1["REV_SABIT"] and G1["MEV_REV"] == G1["MEV_REV_SABIT"], "veri sürümü sabitlenmedi"
 assert not os.path.exists(KOK + "/veri/_gecici"), "geçici klasör silinmeli"
-print("######## indir.py ikinci kez (atlamalı)"); G1 = runpy.run_path(f"{PAKET}/indir.py", run_name="__main__")
+print("######## indir.py ikinci kez (atlamalı)"); G1 = runpy.run_path(f"{PAKET}/backend/indir.py", run_name="__main__")
 print("######## indir.py: sabit sürüm kaynakta yoksa en güncele geçer")
 os.environ["LEXAGENT_HF_SURUM"] = "kaynakta_yok"
-G2 = runpy.run_path(f"{PAKET}/indir.py", run_name="__main__"); del os.environ["LEXAGENT_HF_SURUM"]
+G2 = runpy.run_path(f"{PAKET}/backend/indir.py", run_name="__main__"); del os.environ["LEXAGENT_HF_SURUM"]
 assert G2["REV"] == "rev0000000001", G2["REV"]
-print("######## demo.py"); G = runpy.run_path(f"{PAKET}/demo.py", run_name="test")
+print("######## demo.py"); G = runpy.run_path(f"{PAKET}/frontend/demo.py", run_name="test")
 assert G["VERI_YOLU"].endswith("pilot_islenmis_yerel.parquet") and len(G["df"]) == 300, (G["VERI_YOLU"], len(G["df"]))
 assert set(G["df"]["id"].str[0]) == {"1", "2"}, "örneklem iki dosyaya yayılmalı"
 m, t, iz, idx = G["emsal_ara"]("işçinin kıdem tazminatı, haksız fesih", [], 0, 5)
@@ -64,7 +64,7 @@ assert "TBK m. 344" in G["mevzuat_ara"]("TBK 344", [], 5)[0]
 kd = G["karar_ac"](1, idx)
 assert "İK 17" in kd and "kanun veri setinde yok" in kd, kd     # '4857 sayılı Kanun'un 17. maddesi' kalıbı + tabloda yok uyarısı
 print("karar maddeleri:", kd[kd.index("**Atıf"):][:200].replace("\n", " "))
-print("######## demo.py ikinci açılış (önbellek)"); G = runpy.run_path(f"{PAKET}/demo.py", run_name="test")
+print("######## demo.py ikinci açılış (önbellek)"); G = runpy.run_path(f"{PAKET}/frontend/demo.py", run_name="test")
 assert G["VERI_YOLU"].endswith("pilot_islenmis_yerel.parquet")
 # ---- proje arkadaşı senaryosu: yalnızca hazır veri paketi (ham karar dosyaları YOK) → demo hazır indeksle açılmalı
 print("######## demo.py: yalnızca hazır veri paketiyle (ham veri yok)")
@@ -78,7 +78,7 @@ for f in os.listdir(KOK + "/veri"):
     if f.startswith("emb_") and f.endswith(".npy"):
         shutil.copy(f"{KOK}/veri/{f}", f"{ARK}/{f}")
 os.environ["LEXAGENT_VERI"] = ARK
-G3 = runpy.run_path(f"{PAKET}/demo.py", run_name="test")
+G3 = runpy.run_path(f"{PAKET}/frontend/demo.py", run_name="test")
 assert G3["VERI_YOLU"].endswith("pilot_islenmis_yerel.parquet") and len(G3["df"]) == 300, G3["VERI_YOLU"]
 assert G3["MEV"] is not None, "hazır pakette mevzuat açılmalı"
 assert not os.path.isdir(ARK + "/hf_veri"), "ham veri indirilmemeliydi"

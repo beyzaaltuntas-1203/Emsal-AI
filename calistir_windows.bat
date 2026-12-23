@@ -7,11 +7,13 @@ if not exist ".venv\Scripts\python.exe" (
 )
 
 if /I "%~1"=="demo" (
-    ".venv\Scripts\python.exe" demo.py
+    ".venv\Scripts\python.exe" main.py --demo
 ) else if /I "%~1"=="test" (
-    ".venv\Scripts\python.exe" -c "import lexagent_core, lexagent_mevzuat, lexagent_agents, lexagent_aym, kapsam, llm_saglayici, emsal_ajanlari, emsal_akis, dava_rehberi, emsal_app; [m.selftest() for m in (lexagent_core, lexagent_mevzuat, lexagent_agents, lexagent_aym, kapsam, llm_saglayici, emsal_ajanlari, emsal_akis, dava_rehberi, emsal_app)]; print('TUM TESTLER GECTI')"
+    ".venv\Scripts\python.exe" main.py --test
 ) else if /I "%~1"=="gomme" (
-    ".venv\Scripts\python.exe" gommeler_uret_v1.py veri mevzuat
+    ".venv\Scripts\python.exe" main.py --gomme veri mevzuat
+) else if /I "%~1"=="indir" (
+    ".venv\Scripts\python.exe" main.py --indir
 ) else (
-    ".venv\Scripts\python.exe" emsal_app.py
+    ".venv\Scripts\python.exe" main.py
 )

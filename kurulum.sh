@@ -18,7 +18,7 @@ else
   echo "⚠ PyTorch (CPU) kurulamadı (download.pytorch.org erişilemedi). Anlamsal arama kapalı; demo yedek (sözcüksel) aramayla çalışır."
   echo "  İnternet bağlantısı düzelince 'bash kurulum.sh' komutunu yeniden çalıştır."
 fi
-python - <<'EOF'
+PYTHONPATH=backend python - <<'EOF'
 import importlib
 for m in ["gradio", "pandas", "pyarrow", "huggingface_hub", "datasets", "docx", "pypdf"]:
     importlib.import_module(m)

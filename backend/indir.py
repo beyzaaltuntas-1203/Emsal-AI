@@ -3,8 +3,11 @@
 """EmsalAI - veri seti ve mevzuat indirme (yerel)
 Bu dosya Colab defteriyle AYNI mantığı çalıştırır (otomatik üretildi); yalnızca dosya yolları yereldir."""
 import os, sys, time, json, hashlib, importlib, shutil
-KOD_DIR = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, KOD_DIR)
+KOD_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+BACKEND_DIR = os.path.join(KOD_DIR, "backend")
+for _d in (KOD_DIR, BACKEND_DIR):
+    if _d not in sys.path:
+        sys.path.insert(0, _d)
 os.chdir(KOD_DIR)
 DRIVE_DIR = os.environ.get("LEXAGENT_VERI", os.path.join(KOD_DIR, "veri"))   # Colab'daki Drive klasörünün karşılığı
 os.makedirs(DRIVE_DIR, exist_ok=True)

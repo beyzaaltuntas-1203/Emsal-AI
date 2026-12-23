@@ -2,7 +2,7 @@
 Kullanım: python3 anlamsal_olcum_v1.py <veri_klasörü> [örnek=3000]   (gommeler_uret_v1.py çıktıları aynı klasörde olmalı)"""
 import sys, os, time, random
 import numpy as np, pandas as pd
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))   # depo kökündeki modüller
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "backend"))   # backend modülleri
 import lexagent_core as lx, lexagent_mevzuat as mz, lexagent_aym as am, gommeler_uret_v1 as gu   # gommeler_uret_v1 depo kökünde
 from sentence_transformers import SentenceTransformer
 

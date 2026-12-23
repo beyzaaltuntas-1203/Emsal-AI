@@ -5,7 +5,7 @@ Her anlatım için: BM25 ile en benzer 30 esas kararı (kaynak karar, aynı baş
 import sys, os, random, re
 import numpy as np, pandas as pd
 from openpyxl import load_workbook
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))   # depo kökündeki modüller
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "backend"))   # backend modülleri
 import lexagent_core as lx, lexagent_aym as am
 
 SABLON, ANAHTAR, AYM_YOL = sys.argv[1:4]

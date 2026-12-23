@@ -329,7 +329,7 @@ class MiniAsistan:
                 ))
             if not (mev_list or yar_list or aym_list):
                 ozet_parca.append("Bu soru için doğrudan eşleşen madde veya karar bulunamadı. Farklı anahtar sözcüklerle tekrar deneyebilirsiniz.")
-            ozet_parca.append("_Not: Doğal dille açıklama için Ayarlar sekmesinden çalışan bir ücretsiz API anahtarı (ör. AIza... Gemini veya gsk_... Groq) veya yerel Ollama ekleyebilirsiniz._")
+            ozet_parca.append("_Not: Doğal dille açıklama için `.env` dosyasına (veya `EMSAL_AYAR_ACIK=1` ile açılan Ayarlar sekmesine) ücretsiz bir API anahtarı (Gemini / Groq) ya da yerel Ollama ekleyebilirsiniz._")
             return {
                 "yanit": "\n\n".join(ozet_parca),
                 "kaynaklar": kaynak_md,

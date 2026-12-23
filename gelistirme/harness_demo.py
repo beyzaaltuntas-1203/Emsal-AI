@@ -35,8 +35,8 @@ HAM.to_parquet(hf_dosya, row_group_size=100)
 #      v1.0 indirme defterinin yazacağı biçimde: kanun numarası okunamayan bir kayıt kanun_no sütununu float yapar.
 if SENARYO == "drive":
     import importlib.util
-    sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))   # lexagent_mevzuat kökteki lexagent_core'u içe aktarır
-    _sp = importlib.util.spec_from_file_location("_mz_h", os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + "/lexagent_mevzuat.py")
+    sys.path.append(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "backend"))   # lexagent_mevzuat backend/lexagent_core'u içe aktarır
+    _sp = importlib.util.spec_from_file_location("_mz_h", os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "backend", "lexagent_mevzuat.py"))
     _mz = importlib.util.module_from_spec(_sp); _sp.loader.exec_module(_mz)
     def _k(ad, no, mm):
         return f"{ad}\nKanun Numarası : {no}\nKabul Tarihi : 1/1/2011\n" + "".join(f"{b}\nMADDE {n}- {m}\n" for n, b, m in mm)

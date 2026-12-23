@@ -60,7 +60,7 @@ class LLMYok(Exception):
 
 
 def _varsayilan_env_yolu():
-    return os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env")
+    return os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), ".env")
 
 
 def env_yukle(yol=None, ustune_yaz=False):

@@ -1,9 +1,9 @@
 import json, sys, os
 D = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # depo kökü: modüllerin TEK kaynağı
-core = open(f"{D}/lexagent_core.py").read().rstrip() + "\n"
-agents = open(f"{D}/lexagent_agents.py").read().rstrip() + "\n"
-mevz = open(f"{D}/lexagent_mevzuat.py").read().rstrip() + "\n"
-aym = open(f"{D}/lexagent_aym.py").read().rstrip() + "\n"
+core = open(f"{D}/backend/lexagent_core.py").read().rstrip() + "\n"
+agents = open(f"{D}/backend/lexagent_agents.py").read().rstrip() + "\n"
+mevz = open(f"{D}/backend/lexagent_mevzuat.py").read().rstrip() + "\n"
+aym = open(f"{D}/backend/lexagent_aym.py").read().rstrip() + "\n"
 CIKTI = sys.argv[1]
 
 def L(t): return t.strip("\n").splitlines(True)

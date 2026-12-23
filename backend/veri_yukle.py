@@ -13,7 +13,7 @@ import lexagent_aym as am
 import lexagent_core as lx
 import lexagent_mevzuat as mz
 
-KOD_DIR = os.path.dirname(os.path.abspath(__file__))
+KOD_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ADAY_MODELLER = ["intfloat/multilingual-e5-base", "intfloat/multilingual-e5-small"]
 ANLAM_MODEL = "intfloat/multilingual-e5-small"
 ANLAM_UZUNLUK = 256

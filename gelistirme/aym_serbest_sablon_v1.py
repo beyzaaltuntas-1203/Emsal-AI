@@ -7,7 +7,7 @@ import pandas as pd
 from openpyxl import Workbook
 from openpyxl.styles import Alignment, Font, PatternFill, Border, Side
 from openpyxl.worksheet.datavalidation import DataValidation
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))   # depo kökündeki modüller
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "backend"))   # backend modülleri
 import lexagent_aym as am, lexagent_agents as ag
 
 YOL, CIKTI, ANAHTAR = sys.argv[1:4]

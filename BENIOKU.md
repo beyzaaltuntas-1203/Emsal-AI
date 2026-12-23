@@ -23,7 +23,7 @@ AYM bireysel başvuru sekmesi `veri/hf_veri/data/aym_bb` varsa açılır; kararl
 Dosya adındaki anahtar, madde tablosuyla birebir eşleşmezse dosya KULLANILMAZ ve demo açılışta bunu yazar. O durumda dosyayı yeniden üret
 (işlemcide ≈10–20 dk, bilgisayar o sırada yavaşlar):
 
-    .venv/bin/python gommeler_uret_v1.py veri mevzuat İlk açılışta indeks ve gömmeler hazırlanır (işlemcide 20 bin karar için
+    .venv/bin/python backend/gommeler_uret_v1.py veri mevzuat İlk açılışta indeks ve gömmeler hazırlanır (işlemcide 20 bin karar için
 yaklaşık 20–45 dk; bilgisayar o sırada yavaşlar). Sonraki açılışlar birkaç saniyedir.
 
 ## Ayarlar (komutun önüne yazılır)
