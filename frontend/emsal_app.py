@@ -40,21 +40,46 @@ ORNEKLER = [m for _, m in ORNEK_KARTLAR]
 EN_KISA = 25
 
 EMSAL_CSS = """
+body, gradio-app {
+    background-color: #eef3fa !important;
+    background-image:
+        radial-gradient(at 88% 8%, rgba(212, 162, 76, 0.22) 0px, transparent 42%),
+        radial-gradient(at 10% 18%, rgba(29, 78, 216, 0.12) 0px, transparent 45%),
+        radial-gradient(at 82% 88%, rgba(13, 34, 56, 0.14) 0px, transparent 48%),
+        radial-gradient(rgba(15, 41, 66, 0.085) 1px, transparent 1px) !important;
+    background-size: 100% 100%, 100% 100%, 100% 100%, 22px 22px !important;
+    background-attachment: fixed !important;
+}
 .gradio-container {
-    max-width: 1220px !important;
+    max-width: 1240px !important;
     margin: 0 auto !important;
-    padding-bottom: 84px !important;
+    padding: 18px 20px 92px 20px !important;
+    background: transparent !important;
 }
 .emsal-hero {
-    background: linear-gradient(135deg, #0d2238 0%, #173a5e 60%, #23507d 100%);
-    border-radius: 16px;
-    padding: 18px 24px;
+    position: relative;
+    overflow: hidden;
+    background:
+        radial-gradient(circle at 92% 15%, rgba(212, 162, 76, 0.24) 0%, transparent 45%),
+        linear-gradient(135deg, #081829 0%, #123152 55%, #1d4975 100%);
+    border-radius: 18px;
+    padding: 22px 28px;
     color: #f8fafc;
+    border: 1px solid rgba(212, 162, 76, 0.35);
     border-bottom: 4px solid #d4a24c;
-    box-shadow: 0 12px 28px rgba(13, 34, 56, 0.18);
-    margin-bottom: 10px;
+    box-shadow: 0 16px 38px rgba(8, 24, 41, 0.22);
+    margin-bottom: 14px;
+}
+.emsal-hero-watermark {
+    position: absolute;
+    right: -18px;
+    top: -18px;
+    opacity: 0.08;
+    pointer-events: none;
 }
 .emsal-hero-top {
+    position: relative;
+    z-index: 1;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -64,14 +89,15 @@ EMSAL_CSS = """
 .emsal-brand {
     display: flex;
     align-items: center;
-    gap: 14px;
+    gap: 16px;
 }
 .emsal-logo-box {
-    width: 52px;
-    height: 52px;
-    border-radius: 14px;
-    background: rgba(212, 162, 76, 0.14);
-    border: 1.5px solid rgba(212, 162, 76, 0.75);
+    width: 56px;
+    height: 56px;
+    border-radius: 15px;
+    background: linear-gradient(145deg, rgba(212, 162, 76, 0.22), rgba(212, 162, 76, 0.08));
+    border: 1.5px solid rgba(212, 162, 76, 0.80);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -79,15 +105,15 @@ EMSAL_CSS = """
 }
 .emsal-hero h1 {
     margin: 0;
-    font-size: 1.7rem;
+    font-size: 1.85rem;
     font-weight: 700;
     letter-spacing: -0.02em;
     color: #ffffff;
 }
 .emsal-tagline {
-    margin: 2px 0 0 0;
+    margin: 3px 0 0 0;
     color: #cbd5e1;
-    font-size: 0.9rem;
+    font-size: 0.92rem;
 }
 .emsal-badges {
     display: flex;
@@ -99,12 +125,116 @@ EMSAL_CSS = """
     align-items: center;
     gap: 6px;
     background: rgba(255, 255, 255, 0.10);
-    border: 1px solid rgba(212, 162, 76, 0.55);
+    backdrop-filter: blur(6px);
+    border: 1px solid rgba(212, 162, 76, 0.50);
     color: #fef3c7;
-    padding: 6px 12px;
+    padding: 6px 13px;
     border-radius: 999px;
     font-size: 0.80rem;
     font-weight: 600;
+}
+.tab-nav {
+    background: rgba(255, 255, 255, 0.88) !important;
+    backdrop-filter: blur(8px) !important;
+    border: 1px solid #dbe4f0 !important;
+    border-radius: 14px !important;
+    padding: 6px !important;
+    margin-bottom: 12px !important;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05) !important;
+    gap: 6px !important;
+}
+.tab-nav button {
+    border-radius: 10px !important;
+    font-weight: 600 !important;
+    padding: 9px 18px !important;
+    border: none !important;
+    color: #334155 !important;
+    transition: all 0.18s ease !important;
+}
+.tab-nav button.selected {
+    background: linear-gradient(135deg, #0d2238, #194068) !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 12px rgba(13, 34, 56, 0.22) !important;
+}
+.emsal-panel {
+    background: rgba(255, 255, 255, 0.94) !important;
+    backdrop-filter: blur(10px) !important;
+    border: 1px solid #dbe4f0 !important;
+    border-top: 3px solid #163a5f !important;
+    border-radius: 16px !important;
+    padding: 18px 20px !important;
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06) !important;
+}
+.emsal-section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #e2e8f0;
+}
+.emsal-section-head h3 {
+    margin: 0;
+    font-size: 1.03rem;
+    font-weight: 700;
+    color: #0d2238;
+}
+.emsal-section-sub {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: #92400e;
+    background: #fef3c7;
+    border: 1px solid #fcd34d;
+    padding: 2px 9px;
+    border-radius: 999px;
+}
+.emsal-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 4px;
+}
+.emsal-step {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #f8fafc, #f1f5f9);
+    border: 1px solid #e2e8f0;
+}
+.emsal-step-num {
+    width: 28px;
+    height: 28px;
+    border-radius: 9px;
+    background: linear-gradient(135deg, #0d2238, #1d4975);
+    color: #fef3c7;
+    border: 1.5px solid #d4a24c;
+    font-size: 0.78rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+.emsal-step-body strong {
+    display: block;
+    font-size: 0.90rem;
+    color: #0f172a;
+    margin-bottom: 2px;
+}
+.emsal-step-body span {
+    font-size: 0.82rem;
+    color: #475569;
+    line-height: 1.4;
+}
+.emsal-soru-card {
+    margin-top: 12px;
+    padding: 14px;
+    border-radius: 12px;
+    background: #fffbeb;
+    border: 1px solid #fcd34d;
+    border-left: 4px solid #d4a24c;
 }
 .emsal-ornek-chip button {
     border: 1px solid #cbd5e1 !important;
@@ -112,32 +242,28 @@ EMSAL_CSS = """
     color: #0f2942 !important;
     font-weight: 500 !important;
     border-radius: 10px !important;
+    transition: all 0.16s ease !important;
 }
 .emsal-ornek-chip button:hover {
     border-color: #d4a24c !important;
     background: #fffbeb !important;
-}
-.emsal-status-bar {
-    background: #f8fafc;
-    border: 1px solid #cbd5e1;
-    border-left: 4px solid #1d4ed8;
-    border-radius: 10px;
-    padding: 10px 14px;
-    margin-bottom: 10px;
-}
-.emsal-panel {
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
-    border-radius: 14px;
-    padding: 16px;
-    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 10px rgba(212, 162, 76, 0.18) !important;
 }
 .emsal-rapor {
-    background: #fcfdff;
-    border: 1px solid #cbd5e1;
-    border-top: 3px solid #0d2238;
-    border-radius: 12px;
-    padding: 18px 22px;
+    background: rgba(255, 255, 255, 0.97) !important;
+    border: 1px solid #cbd5e1 !important;
+    border-top: 4px solid #0d2238 !important;
+    border-radius: 16px !important;
+    padding: 22px 26px !important;
+    box-shadow: 0 12px 30px rgba(15, 23, 42, 0.07) !important;
+    line-height: 1.65 !important;
+}
+.emsal-rapor h2 {
+    color: #0d2238 !important;
+    border-bottom: 1.5px solid #e2e8f0;
+    padding-bottom: 4px;
+    margin-top: 16px !important;
 }
 #emsal-bot-fab {
     position: fixed !important;
@@ -145,28 +271,29 @@ EMSAL_CSS = """
     right: 24px !important;
     z-index: 9999 !important;
     width: auto !important;
-    min-width: 185px !important;
+    min-width: 190px !important;
     border-radius: 999px !important;
     background: linear-gradient(135deg, #0d2238, #1e4b7a) !important;
     color: #ffffff !important;
     border: 2px solid #d4a24c !important;
-    box-shadow: 0 10px 26px rgba(13, 34, 56, 0.35) !important;
+    box-shadow: 0 12px 28px rgba(13, 34, 56, 0.36) !important;
     font-weight: 600 !important;
-    padding: 10px 18px !important;
+    padding: 11px 20px !important;
 }
 #emsal-bot-pencere {
     position: fixed !important;
-    bottom: 76px !important;
+    bottom: 78px !important;
     right: 24px !important;
     z-index: 9998 !important;
-    width: 390px !important;
+    width: 395px !important;
     max-width: calc(100vw - 32px) !important;
-    background: #ffffff !important;
+    background: rgba(255, 255, 255, 0.98) !important;
+    backdrop-filter: blur(12px) !important;
     border: 1px solid #cbd5e1 !important;
     border-top: 4px solid #d4a24c !important;
     border-radius: 16px !important;
-    padding: 12px !important;
-    box-shadow: 0 20px 48px rgba(13, 34, 56, 0.30) !important;
+    padding: 14px !important;
+    box-shadow: 0 22px 50px rgba(13, 34, 56, 0.32) !important;
 }
 #emsal-bot-kapat {
     min-width: 36px !important;
@@ -237,11 +364,15 @@ def _gecmisten_ciftler(gecmis):
 def _hero_html():
     return """
     <div class="emsal-hero">
+      <svg class="emsal-hero-watermark" width="190" height="190" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M16 3L27 7.5V15.5C27 22.3 22.3 27.6 16 29.5C9.7 27.6 5 22.3 5 15.5V7.5L16 3Z" stroke="#d4a24c" stroke-width="1.2"/>
+        <path d="M16 8V22M10.5 11.5H21.5M10.5 11.5L8.2 16.5H12.8L10.5 11.5ZM21.5 11.5L19.2 16.5H23.8L21.5 11.5ZM13 22H19" stroke="#fef3c7" stroke-width="1.1"/>
+      </svg>
       <div class="emsal-hero-top">
         <div class="emsal-brand">
           <div class="emsal-logo-box" aria-label="EmsalAI Logo">
             <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M16 3L27 7.5V15.5C27 22.3 22.3 27.6 16 29.5C9.7 27.6 5 22.3 5 15.5V7.5L16 3Z" stroke="#d4a24c" stroke-width="2" fill="rgba(212,162,76,0.12)"/>
+              <path d="M16 3L27 7.5V15.5C27 22.3 22.3 27.6 16 29.5C9.7 27.6 5 22.3 5 15.5V7.5L16 3Z" stroke="#d4a24c" stroke-width="2" fill="rgba(212,162,76,0.14)"/>
               <path d="M16 8V22M10.5 11.5H21.5M10.5 11.5L8.2 16.5H12.8L10.5 11.5ZM21.5 11.5L19.2 16.5H23.8L21.5 11.5ZM13 22H19" stroke="#fef3c7" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
           </div>
@@ -267,6 +398,45 @@ def _hero_html():
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#d4a24c" stroke-width="2.2"><rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4M8 16h.01M16 16h.01"/></svg>
             Mini AI Asistan
           </span>
+        </div>
+      </div>
+    </div>
+    """
+
+
+def _adimlar_html():
+    return """
+    <div class="emsal-section-head">
+      <h3>⚖️ 4 Adımda Karar Destek</h3>
+      <span class="emsal-section-sub">6 Ajanlı Akış</span>
+    </div>
+    <div class="emsal-steps">
+      <div class="emsal-step">
+        <div class="emsal-step-num">01</div>
+        <div class="emsal-step-body">
+          <strong>Olay Analizi</strong>
+          <span>Olgular, talepler ve hukuk alanı çıkarılır; gerekirse ek soru sorulur.</span>
+        </div>
+      </div>
+      <div class="emsal-step">
+        <div class="emsal-step-num">02</div>
+        <div class="emsal-step-body">
+          <strong>Hibrit RAG Arama</strong>
+          <span>İlgili kanun maddeleri ile benzer Yargıtay / AYM kararları getirilir.</span>
+        </div>
+      </div>
+      <div class="emsal-step">
+        <div class="emsal-step-num">03</div>
+        <div class="emsal-step-body">
+          <strong>Halüsinasyon Denetimi</strong>
+          <span>Her esas/karar numarası, madde ve alıntı kaynak metinden doğrulanır.</span>
+        </div>
+      </div>
+      <div class="emsal-step">
+        <div class="emsal-step-num">04</div>
+        <div class="emsal-step-body">
+          <strong>Kaynaklı Rapor</strong>
+          <span>Olası hukuki senaryolar doğrulanmış atıflarla yapılandırılır.</span>
         </div>
       </div>
     </div>
@@ -300,16 +470,22 @@ def arayuz_kur(oturum, ozet="", asistan=None, paylas=False):
             # ---------------------- SEKME 1: Olay Analizi ----------------------
             with gr.Tab("⚖️ Olay Analizi & Karar Destek", id="analiz"):
                 with gr.Row():
-                    with gr.Column(scale=5, elem_classes=["emsal-panel"]):
+                    with gr.Column(scale=6, elem_classes=["emsal-panel"]):
+                        gr.HTML(
+                            '<div class="emsal-section-head">'
+                            '<h3>📝 Hukuki Olay Anlatımı</h3>'
+                            '<span class="emsal-section-sub">İş · Borçlar · Anayasa / AYM</span>'
+                            '</div>'
+                        )
                         olay = gr.Textbox(
-                            label="Hukuki olayınızı anlatın",
+                            label="Olayınızı günlük dille ayrıntılı biçimde anlatın",
                             lines=7,
                             placeholder="Örn: Üç yıldır çalıştığım işyerinden önceden haber verilmeden çıkarıldım; kıdem ve ihbar tazminatımı talep etmek istiyorum...",
                         )
                         with gr.Row():
                             analiz = gr.Button("🔍 Analiz Et ve Rapor Üret", variant="primary")
                             temizle = gr.Button("🧹 Temizle")
-                        gr.Markdown("**Örnek Olaylar (tıklayınca kutuyu otomatik doldurur):**")
+                        gr.Markdown("**Hazır Örnek Senaryolar** _(tıklayınca kutuyu otomatik doldurur)_:")
                         ornek_btnler = []
                         with gr.Row():
                             for etiket, _ in ORNEK_KARTLAR[:4]:
@@ -317,15 +493,9 @@ def arayuz_kur(oturum, ozet="", asistan=None, paylas=False):
                         with gr.Row():
                             for etiket, _ in ORNEK_KARTLAR[4:]:
                                 ornek_btnler.append(gr.Button(etiket, size="sm", elem_classes=["emsal-ornek-chip"]))
-                    with gr.Column(scale=3, elem_classes=["emsal-panel"]):
-                        gr.Markdown(
-                            "### 📋 4 Adımda Karar Destek\n"
-                            "1. **Olay Analizi:** Olgular, talepler ve hukuk alanı çıkarılır.\n"
-                            "2. **RAG Arama:** İlgili kanun maddeleri + Yargıtay / AYM kararları bulunur.\n"
-                            "3. **Doğrulama:** Her esas/karar numarası ve kanun maddesi tablodan denetlenir.\n"
-                            "4. **Rapor:** Olası hukuki senaryolar kaynaklarıyla sunulur."
-                        )
-                        with gr.Column(visible=False) as soru_kutusu:
+                    with gr.Column(scale=4, elem_classes=["emsal-panel"]):
+                        gr.HTML(_adimlar_html())
+                        with gr.Column(visible=False, elem_classes=["emsal-soru-card"]) as soru_kutusu:
                             soru = gr.Markdown(label="Eksik Bilgi Soruları")
                             cevap = gr.Textbox(label="Ek sorulara cevabınız", lines=3, placeholder="Sorulan ek bilgileri buraya yazın...")
                             devam = gr.Button("💬 Cevapla ve Devam Et", variant="primary")
