@@ -59,7 +59,12 @@ Diğer ayarlar: `EMSAL_PORT=7861` (arayüz portu) · `EMSAL_AYAR_ACIK=1` (arayü
 
 ## Veri Seti
 
-Karar ve mevzuat veri seti boyutu (~5,5 GB) ve KVKK gereği depoda yalnızca kod tutulur. Veri kurulumu için [docs/VERI.md](docs/VERI.md) rehberine bakabilirsiniz (`python main.py --indir` ile sabit sürümden indirilebilir).
+Karar ve mevzuat veri seti boyutu (~5,5 GB) ve KVKK gereği depoda yalnızca kod tutulur. İki yoldan kurabilirsiniz:
+
+1. **Hızlı Kurulum (Hazır Veri Paketi — ~116 MB):** GitHub **Releases (`veri-v1`)** sayfasından `emsalai_veri_hazir_v1.tar` dosyasını indirip kurun:
+   - Windows: `.venv\Scripts\python.exe main.py --veri-kur <tar_dosya_yolu>`
+   - Linux/macOS: `bash veri_kur.sh <tar_dosya_yolu>`
+2. **Sıfırdan Tam İndirme (~5,5 GB):** `python main.py --indir` (detaylar için bkz. [docs/VERI.md](docs/VERI.md)).
 
 - **Kararlar:** `mrfg/turkish-court-decisions` (CC0)
 - **Mevzuat:** `hasankursun/turkish-legislation-corpus` (CC-BY-4.0, mevzuat.gov.tr kaynaklı)
